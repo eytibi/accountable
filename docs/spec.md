@@ -97,9 +97,9 @@ Each requirement has an ID so that tests and `docs/STATUS.md` can refer to it.
   - Expected revenue.
   - Won this month: revenue and count, with the change from last month.
   - Win rate over the last 6 months: won ÷ (won + lost), by close date.
-- **R-DASH-2** A line chart of revenue won per month over the last 6 months including this one, by close date.
-- **R-DASH-3** A bar chart of deals won and lost per month over the same 6 months.
-- **R-DASH-4** The pipeline visual: a funnel of value reaching each open stage and Won (concern 4), with a strip below it showing the value at each stage today.
+- **R-DASH-2** A line chart of revenue won per month over the last 6 months including this one, by close date. The line carries on, dashed, through the next 3 months as expected revenue: value × probability of the open deals whose close date falls in each month. A "Today" marker separates the two. Late deals aren't on the line, because their close date has passed. They count in the Open pipeline tile.
+- **R-DASH-3** A bar chart of deals won and lost per month over the same 6 months: won above a centre line, lost below it, with the won count on each bar.
+- **R-DASH-4** The pipeline visual: a vertical funnel of value reaching each open stage and Won (concern 4). Beside each stage are its value, its percentage of New and its number of deals. The value at each stage today is on the Pipeline page.
 - **R-DASH-5** Follow-ups: activities with a follow-up date that aren't done, in two groups. "Overdue" lists those due before today, oldest first. "Next 7 days" lists those due from today through today + 7. Each one shows the description, the linked contact or deal, its due date and a "Mark done" checkbox. Checking it removes it from the list straight away.
 - **R-DASH-6** Recent activity: the 10 most recently occurred activities of every type, system entries included, each linked to its record.
 - **R-DASH-7** Every dashboard figure is worked out by the backend from the current data, and the dashboard fetches it again whenever it is opened.
@@ -239,7 +239,7 @@ Validation errors return a 422 with errors by field, which the forms show under 
 | `--cerulean` | `#118AB2` | Qualified, information, links |
 | `--raspberry` | `#EF476F` | Lost, late, overdue, delete |
 | `--sea-mist` | `#CDD8DB` | New, neutral tags |
-| `--sidebar` | `#073B4C` | sidebar background, with Sea Mist ink |
+| `--band` | `#073B4C` | the Pipeline summary band and the current section in the rail, with white and Sea Mist ink |
 | `--radius` | 14px panels, 10px cards, 8px inputs and buttons | |
 | `--shadow` | `0 1px 2px rgb(7 59 76 / 6%), 0 4px 16px rgb(7 59 76 / 6%)` | panels: lift without an outline |
 
@@ -253,8 +253,8 @@ Text tokens are checked for WCAG AA contrast (4.5:1) during the build and adjust
 
 **Layout.**
 
-- A fixed Midnight sidebar, 232px wide, holds the wordmark "Accountable" (Instrument Sans 600, with a small Sea Green mark) and the five sections with Lucide icons. The current section has a Sea Green pill behind it.
-- The content area has a 32px gutter and a page header with the title on the left and the main action (a Sea Green "Add deal" button) on the right.
+- A white icon rail, 76px wide, runs down the left of every screen. At the top is the Accountable mark (a Sea Green rounded square with a Midnight tick), then the five sections, each a 20px Lucide icon over an 11px label. The current section has a Midnight rounded square behind it, with white icon and label.
+- The content area has a 28 to 32px gutter and a page header with the title on the left and the main action (a Sea Green "Add deal" button) on the right.
 - There are no borders on one edge of panels and no rule lines across the top of the page. The brand forbids both.
 
 **Components.**
@@ -275,41 +275,31 @@ Text tokens are checked for WCAG AA contrast (4.5:1) during the build and adjust
 
 **Pipeline board.**
 
-- The columns sit on the page background, and each column header has a 4px rounded color bar in its stage color, inside the header and not on the panel's edge. The header shows the name, the count, the total value and the expected revenue in mono.
-- Cards are white, have a 10px radius and the panel shadow, and lift with a larger shadow while dragged. A placeholder shows where the card will land.
-- A late card shows a Raspberry "Late" tag, and its close date turns Raspberry.
-- The board header shows the open totals as three KPI figures.
-- The four open columns share the width, with at least 210px each. Won and Lost are stacked in one 196px column. Below 1280px the board scrolls sideways.
+- A Midnight summary band, 14px radius, sits across the top: the page title in white on the left, then open deals, late deals (in a light Raspberry), total value and expected revenue in mono, and the "Add deal" button on the right. It's the one dark surface in light mode, used here so that the totals read first.
+- Each column is a white panel. Its header is filled with the stage color and shows the name, a count pill, the total value and the expected revenue in mono. Header text follows the brand: Midnight on Sea Mist, Marigold, Coral and Sea Green, white on Cerulean and Raspberry.
+- Cards sit inside the column on the page background color (`--bg`), with a 10px radius: name and value on the first line, organization below, probability and close date at the bottom. A dragged card turns white, tilts slightly and lifts with a larger shadow.
+- A late card turns white with a Raspberry outline, a "Late" tag and a Raspberry close date.
+- The four open columns share the width. Won and Lost are stacked in one 210px column, with compact one-line cards and "9 more" below the first few. Below 1280px the board scrolls sideways.
 
 **Dashboard.**
 
-- At the top, the serif greeting line and a 4-column KPI row. Each tile has the label (muted), the figure (mono, 32px), and a small change indicator, Sea Green up or Raspberry down.
-- In the middle, a 2-column grid:
-  - Revenue won, a line chart in Sea Green with a soft area fill (the one gradient used), dots on each month and a mono y-axis in `$`k.
-  - Deals won and lost, grouped bars in Sea Green and Raspberry.
-- The pipeline visual spans the full width. It is a horizontal funnel, one bar per stage from New to Won, each in its stage color, with the bar length showing the value that reached that stage. The value and the percentage of New are shown at the end of each bar. Below it is a stacked strip of value at each stage today.
-- At the bottom, 2 columns: Follow-ups (Overdue group first, with a Raspberry count) and Recent activity.
-- Charts have tooltips with exact `$` figures, no grid clutter (light horizontal lines only), and legends only where there is more than one series.
+- Three columns: the icon rail, the main area, and a white "Today" panel, 380px wide, on the right.
+- The main area starts with the serif greeting line, the "Dashboard" title and the "Add deal" button. Below them is one white panel split into 4 KPI figures (mono, 26px), each with a muted label and a short note, such as "+24% vs November" in Sea Green ink.
+- Next comes the full-width line chart (R-DASH-2). Revenue won is a solid Sea Green line with white dots. Expected revenue continues as a dashed Marigold line over a faint Marigold band for the coming months. A dashed Midnight "Today" line marks the current month, and the current and next month's figures are labelled.
+- Last is a 2-column row: Deals won and lost (R-DASH-3) on the left, and the vertical funnel (R-DASH-4) on the right. The funnel narrows from New at the top to Won, one 50px band per stage in its stage color with the stage name inside. Each band's width at the top is the value that reached that stage, and the figures sit in a column to the right.
+- The Today panel has the date and "Today" title, then the Overdue follow-ups (tinted Raspberry, with a Raspberry count), the Next 7 days follow-ups (tinted with the page background), and Recent activity with round type icons.
+- Charts have tooltips with exact `$` figures, light horizontal grid lines only, and legends only where there is more than one series.
 
 ### 2.5 Mockups
 
-The static mockups in `docs/mockups/` show the design above with consistent sample figures, with today as 18 Dec 2026. Open `docs/mockups/index.html` in a browser. Overlay states open from a URL hash, for example `deals.html#add`.
+The static mockups in `docs/mockups/` show the dashboard and the pipeline as chosen, with consistent sample figures and today as 18 Dec 2026. Open the HTML files in a browser, or look at the screenshot beside each one.
 
 | Screen | File | Shows |
 |---|---|---|
-| Dashboard | `dashboard.html` | KPI tiles, revenue won line chart, won and lost bar chart, the pipeline funnel and today's stage strip, follow-ups, recent activity |
-| Pipeline | `pipeline.html` | The board mid-drag, column totals already updated, late cards, Won and Lost stacked |
-| Deals | `deals.html` | Table sorted by close date, late tags, row actions on hover |
-| Add deal | `deals.html#add` | Side panel form, main contact limited to the organization, probability filled in from the stage, a past close date warning |
-| Deal page | `deal.html` | Stage control, figures, timeline with stage changes and follow-ups, a toast |
-| Contacts | `contacts.html` | Status filter set to leads, a contact with no organization |
-| Add contact | `contacts.html#add` | Validation errors under their fields |
-| Contact page | `contact.html` | Log activity composer, timeline with an activity also on a deal, upcoming and done follow-ups |
-| Organizations | `organizations.html` | Search in use, the empty search state |
-| Delete organization | `organizations.html#delete` | Confirmation that says what happens to linked records |
-| Organization page | `organization.html` | Notes, contacts and deals |
+| Dashboard | `dashboard.html`, `dashboard.png` | KPI figures, revenue won with expected revenue ahead, won and lost bars, the vertical funnel, and the Today panel with follow-ups and recent activity |
+| Pipeline | `pipeline.html`, `pipeline.png` | Midnight summary band, columns with stage-colored headers, late cards, a card mid-drag, Won and Lost stacked |
 
-The mockups load fonts and icons from the internet for convenience. The app bundles them. Where a mockup and this text disagree, the text wins.
+The other screens have no mockup. They follow the layout, tokens and components above, with the icon rail. The mockups load fonts and icons from the internet for convenience. The app bundles them. Where a mockup and this text disagree, the text wins.
 
 ### 2.6 Sample data (`backend/app/seed.py`)
 

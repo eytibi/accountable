@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard · Accountable mockup</title>
+<style>
+/* Shared base styles (tokens from docs/spec.md 2.4) */
+/* Accountable mockups: shared styles. Tokens match docs/spec.md 2.4. */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  --bg: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  --ink-muted: rgb(7 59 76 / 65%);
+  --ink-faint: rgb(7 59 76 / 45%);
+  --line: rgb(205 216 219 / 60%);
+  --sea-green: #06D6A0;
+  --sea-green-ink: #047A5C;
+  --marigold: #FFC145;
+  --marigold-ink: #8A5D00;
+  --coral: #F78C6B;
+  --coral-ink: #A8432A;
+  --cerulean: #118AB2;
+  --raspberry: #EF476F;
+  --raspberry-ink: #C42651;
+  --sea-mist: #CDD8DB;
+  --sidebar: #073B4C;
+  --shadow: 0 1px 2px rgb(7 59 76 / 6%), 0 4px 16px rgb(7 59 76 / 6%);
+  --shadow-lift: 0 2px 4px rgb(7 59 76 / 8%), 0 12px 32px rgb(7 59 76 / 16%);
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cerulean); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 28px; letter-spacing: -0.02em; }
+h2 { font-size: 16px; }
+h3 { font-size: 14px; }
+.num, .money { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-muted); }
+.faint { color: var(--ink-faint); }
+.serif { font-family: var(--serif); font-style: italic; }
+svg.lucide { width: 16px; height: 16px; stroke-width: 1.8; flex: none; }
+
+/* ---------- App shell ---------- */
+.app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; background: linear-gradient(to right, var(--sidebar) 232px, var(--bg) 232px); }
+.sidebar {
+  background: var(--sidebar);
+  color: var(--sea-mist);
+  padding: 24px 16px;
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: 28px;
+}
+.wordmark { display: flex; align-items: center; gap: 10px; padding: 0 8px; color: #fff; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
+.wordmark .mark { width: 22px; height: 22px; border-radius: 7px; background: var(--sea-green); position: relative; }
+.wordmark .mark::after { content: ""; position: absolute; left: 6px; top: 5px; width: 6px; height: 10px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(40deg); }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav a {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 12px; border-radius: 999px;
+  color: var(--sea-mist); font-weight: 500; text-decoration: none;
+}
+.nav a:hover { background: rgb(205 216 219 / 8%); }
+.nav a.active { background: var(--sea-green); color: var(--ink); }
+.sidebar .foot { margin-top: auto; padding: 0 12px; font-family: var(--serif); font-style: italic; font-size: 15px; color: rgb(205 216 219 / 60%); }
+
+.main { padding: 28px 32px 48px; min-width: 0; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.page-head .sub { margin-top: 4px; color: var(--ink-muted); }
+.crumbs { font-size: 13px; color: var(--ink-muted); margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+.crumbs svg.lucide { width: 14px; height: 14px; }
+.actions { display: flex; gap: 8px; align-items: center; }
+
+/* ---------- Panels ---------- */
+.panel { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow); padding: 20px 22px; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.panel-head .hint { font-size: 13px; color: var(--ink-muted); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 14px; border-radius: 8px; border: 0;
+  font: 600 14px var(--sans); color: var(--ink); background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--sea-mist); cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: #E6EDEF; }
+.btn.primary { background: var(--sea-green); box-shadow: none; }
+.btn.primary:hover { background: #05C392; }
+.btn.danger { background: var(--raspberry); color: #fff; box-shadow: none; }
+.btn.ghost { background: transparent; box-shadow: none; height: 30px; width: 30px; padding: 0; justify-content: center; color: var(--ink-muted); }
+.btn.ghost:hover { background: var(--bg); color: var(--ink); }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 13px; }
+:focus-visible { outline: 2px solid var(--cerulean); outline-offset: 2px; }
+
+/* ---------- Tags ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.tag svg.lucide { width: 12px; height: 12px; stroke-width: 2.2; }
+.tag.new, .tag.lead { background: var(--sea-mist); color: var(--ink); }
+.tag.qualified { background: var(--cerulean); color: #fff; }
+.tag.proposal { background: var(--marigold); color: var(--ink); }
+.tag.negotiation { background: var(--coral); color: var(--ink); }
+.tag.won, .tag.customer { background: var(--sea-green); color: var(--ink); }
+.tag.lost { background: var(--raspberry); color: #fff; }
+.tag.late { background: rgb(239 71 111 / 12%); color: var(--raspberry-ink); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* ---------- KPI ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.kpi .label { color: var(--ink-muted); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.kpi .figure { font-family: var(--mono); font-size: 32px; font-weight: 500; letter-spacing: -0.03em; margin: 10px 0 6px; }
+.kpi .meta { font-size: 13px; color: var(--ink-muted); display: flex; gap: 8px; align-items: center; }
+.delta { display: inline-flex; align-items: center; gap: 3px; font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+.delta.up { background: rgb(6 214 160 / 16%); color: var(--sea-green-ink); }
+.delta.down { background: rgb(239 71 111 / 12%); color: var(--raspberry-ink); }
+.delta svg.lucide { width: 12px; height: 12px; stroke-width: 2.4; }
+
+/* ---------- Charts (static SVG) ---------- */
+.chart text { font-family: var(--mono); font-size: 11px; fill: var(--ink-faint); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+.check { width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px currentColor; display: inline-block; flex: none; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--bg); color: var(--ink); }
+</style>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  /* Dashboard: icon rail, one time axis from the past into the next 3 months, a Today panel */
+  .shell { display: grid; grid-template-columns: 76px minmax(0, 1fr) 380px; min-height: 100vh; }
+  .rail { background: #fff; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 0; min-height: 100vh; }
+  .rail .mark { width: 32px; height: 32px; border-radius: 10px; background: var(--sea-green); position: relative; margin-bottom: 18px; }
+  .rail .mark::after { content: ""; position: absolute; left: 11px; top: 7px; width: 7px; height: 13px; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(40deg); }
+  .rail a { width: 60px; padding: 8px 0; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink-muted); font-size: 11px; font-weight: 500; text-decoration: none; }
+  .rail a svg.lucide { width: 20px; height: 20px; }
+  .rail a.on { background: var(--ink); color: #fff; }
+  .rail a:hover:not(.on) { background: var(--bg); }
+
+  .center { padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .lead { display: flex; justify-content: space-between; align-items: flex-end; }
+  .lead .date { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--ink-muted); }
+  .figs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: #fff; border-radius: 14px; box-shadow: var(--shadow); }
+  .figs > div { padding: 18px 22px; }
+  .figs > div + div { box-shadow: inset 1px 0 0 var(--line); }
+  .figs .l { font-size: 13px; color: var(--ink-muted); }
+  .figs .v { font-family: var(--mono); font-size: 26px; letter-spacing: -0.03em; margin: 4px 0 2px; }
+  .figs .s { font-size: 12px; color: var(--ink-muted); }
+  .figs .up { color: var(--sea-green-ink); font-family: var(--mono); font-weight: 600; }
+
+  .wl text { font-size: 12px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+  .vfunnel { display: flex; flex-direction: column; gap: 4px; }
+  .vf-row { display: grid; grid-template-columns: 1fr 150px; gap: 16px; align-items: center; }
+  .vf-shape { height: 50px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .vf-shape b { font-weight: 600; }
+  .vf-shape span { font-family: var(--mono); font-size: 13px; opacity: .85; }
+  .vf-fig { display: flex; flex-direction: column; text-align: right; }
+  .vf-fig .money { font-size: 15px; }
+  .vf-fig small { font-size: 12px; color: var(--ink-muted); }
+
+  .today { background: #fff; box-shadow: var(--shadow); padding: 28px 24px; display: flex; flex-direction: column; gap: 22px; min-height: 100vh; }
+  .today h2 { font-size: 20px; }
+  .group h3 { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-muted); font-weight: 500; margin-bottom: 8px; }
+  .group h3 b { font-family: var(--mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; }
+  .task { display: grid; grid-template-columns: 18px 1fr; gap: 10px; padding: 10px 12px; border-radius: 10px; margin-bottom: 6px; }
+  .task.over { background: rgb(239 71 111 / 9%); }
+  .task.soon { background: var(--bg); }
+  .task .check { margin-top: 2px; color: var(--ink-faint); }
+  .task .t { font-weight: 500; }
+  .task .s { font-size: 12px; color: var(--ink-muted); display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; }
+  .task .s .d { font-family: var(--mono); white-space: nowrap; }
+  .task.over .d { color: var(--raspberry-ink); font-weight: 600; }
+  .act { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 8px 0; }
+  .act .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+  .act .ic svg.lucide { width: 13px; height: 13px; }
+  .act .t { font-size: 13px; font-weight: 500; }
+  .act .s { font-size: 12px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Sections">
+    <span class="mark" aria-label="Accountable"></span>
+    <a class="on" href="dashboard.html"><i data-lucide="layout-dashboard"></i>Home</a>
+    <a href="#"><i data-lucide="building-2"></i>Orgs</a>
+    <a href="#"><i data-lucide="users"></i>Contacts</a>
+    <a href="#"><i data-lucide="handshake"></i>Deals</a>
+    <a href="pipeline.html"><i data-lucide="columns-3"></i>Pipeline</a>
+  </nav>
+
+  <main class="center">
+    <div class="lead">
+      <div><div class="date">Friday, 18 December</div><h1>Dashboard</h1></div>
+      <a class="btn primary" href="#"><i data-lucide="plus"></i>Add deal</a>
+    </div>
+
+    <section class="figs">
+      <div><div class="l">Open pipeline</div><div class="v">$486,500</div><div class="s">13 deals, 3 late</div></div>
+      <div><div class="l">Expected revenue</div><div class="v">$203,200</div><div class="s">Value × probability</div></div>
+      <div><div class="l">Won this month</div><div class="v">$72,300</div><div class="s"><span class="up">+24%</span> vs November</div></div>
+      <div><div class="l">Win rate</div><div class="v">71%</div><div class="s">Last 6 months</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Revenue won, and what's expected next</h2>
+        <div class="legend"><span><i style="background:#06D6A0"></i>Won</span><span><i style="background:#FFC145"></i>Expected, by close month</span></div>
+      </div>
+      <svg class="chart" viewBox="0 0 740 240" width="100%" role="img" aria-label="Revenue won per month for the last 6 months, and expected revenue for the next 3">
+        <rect x="536" y="12" width="196" height="188" rx="8" fill="#FFC145" opacity=".1"/>
+        <line class="grid" x1="40" x2="730" y1="20" y2="20"/><text x="32" y="24" text-anchor="end">$120k</text>
+        <line class="grid" x1="40" x2="730" y1="80" y2="80"/><text x="32" y="84" text-anchor="end">$80k</text>
+        <line class="grid" x1="40" x2="730" y1="140" y2="140"/><text x="32" y="144" text-anchor="end">$40k</text>
+        <line x1="40" x2="730" y1="200" y2="200" stroke="#CDD8DB"/><text x="32" y="204" text-anchor="end">$0</text>
+        <line x1="460" x2="460" y1="12" y2="200" stroke="#073B4C" stroke-dasharray="3 4" opacity=".5"/>
+        <text x="466" y="26" style="fill:#073B4C;font-weight:600">Today</text>
+        <path d="M60 142.25 L140 122 L220 138.2 L300 98.3 L380 112.4 L460 91.55" fill="none" stroke="#06D6A0" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M460 91.55 L540 48.8 L620 146.45 L700 196.55" fill="none" stroke="#FFC145" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round"/>
+        <g fill="#fff" stroke="#06D6A0" stroke-width="2.5"><circle cx="60" cy="142.25" r="4"/><circle cx="140" cy="122" r="4"/><circle cx="220" cy="138.2" r="4"/><circle cx="300" cy="98.3" r="4"/><circle cx="380" cy="112.4" r="4"/><circle cx="460" cy="91.55" r="5.5" fill="#06D6A0"/></g>
+        <g fill="#fff" stroke="#FFC145" stroke-width="2.5"><circle cx="540" cy="48.8" r="4"/><circle cx="620" cy="146.45" r="4"/><circle cx="700" cy="196.55" r="4"/></g>
+        <g style="font-size:11px;font-weight:600" text-anchor="middle"><text x="460" y="80" style="fill:#047A5C">$72,300</text><text x="540" y="38" style="fill:#8A5D00">$100,800</text></g>
+        <g text-anchor="middle"><text x="60" y="222">Jul</text><text x="140" y="222">Aug</text><text x="220" y="222">Sep</text><text x="300" y="222">Oct</text><text x="380" y="222">Nov</text><text x="460" y="222" style="fill:#073B4C;font-weight:600">Dec</text><text x="540" y="222">Jan</text><text x="620" y="222">Feb</text><text x="700" y="222">Mar</text></g>
+      </svg>
+    </section>
+
+    <div class="two">
+      <section class="panel">
+        <div class="panel-head"><h2>Deals won and lost</h2><div class="legend"><span><i style="background:#06D6A0"></i>Won</span><span><i style="background:#EF476F"></i>Lost</span></div></div>
+        <svg class="chart wl" viewBox="0 0 360 210" width="100%" role="img" aria-label="Deals won above the line and lost below, per month">
+          <line x1="20" x2="350" y1="120" y2="120" stroke="#CDD8DB"/>
+          <!-- won up 26/deal, lost down 26/deal ; x = 40 + i*52 -->
+          <g fill="#06D6A0"><rect x="40" y="94" width="30" height="26" rx="4"/><rect x="92" y="68" width="30" height="52" rx="4"/><rect x="144" y="68" width="30" height="52" rx="4"/><rect x="196" y="42" width="30" height="78" rx="4"/><rect x="248" y="68" width="30" height="52" rx="4"/><rect x="300" y="68" width="30" height="52" rx="4"/></g>
+          <g fill="#EF476F"><rect x="40" y="122" width="30" height="26" rx="4"/><rect x="144" y="122" width="30" height="26" rx="4"/><rect x="196" y="122" width="30" height="26" rx="4"/><rect x="248" y="122" width="30" height="26" rx="4"/><rect x="300" y="122" width="30" height="26" rx="4"/></g>
+          <g text-anchor="middle" style="font-size:13px;font-weight:600"><text x="55" y="88" style="fill:#047A5C">1</text><text x="107" y="62" style="fill:#047A5C">2</text><text x="159" y="62" style="fill:#047A5C">2</text><text x="211" y="36" style="fill:#047A5C">3</text><text x="263" y="62" style="fill:#047A5C">2</text><text x="315" y="62" style="fill:#047A5C">2</text></g>
+          <g text-anchor="middle"><text x="55" y="176">Jul</text><text x="107" y="176">Aug</text><text x="159" y="176">Sep</text><text x="211" y="176">Oct</text><text x="263" y="176">Nov</text><text x="315" y="176">Dec</text></g>
+          <text x="20" y="202">12 won, 5 lost</text>
+        </svg>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Pipeline funnel</h2><span class="hint">Value that reached each stage</span></div>
+        <div class="vfunnel" role="img" aria-label="Funnel of value reaching each stage, from New at the top to Won at the bottom">
+          <div class="vf-row"><div class="vf-shape" style="background:#CDD8DB;color:var(--ink);clip-path:polygon(0% 0, 100% 0, 93% 100%, 7% 100%)"><b>New</b></div><div class="vf-fig"><span class="money">$1,032,700</span><small>100%, 30 deals</small></div></div>
+          <div class="vf-row"><div class="vf-shape" style="background:#118AB2;color:#fff;clip-path:polygon(7% 0, 93% 0, 84% 100%, 16% 100%)"><b>Qualified</b></div><div class="vf-fig"><span class="money">$892,000</span><small>86% of New, 26 deals</small></div></div>
+          <div class="vf-row"><div class="vf-shape" style="background:#FFC145;color:var(--ink);clip-path:polygon(16% 0, 84% 0, 75% 100%, 25% 100%)"><b>Proposal</b></div><div class="vf-fig"><span class="money">$701,500</span><small>68% of New, 21 deals</small></div></div>
+          <div class="vf-row"><div class="vf-shape" style="background:#F78C6B;color:var(--ink);clip-path:polygon(25% 0, 75% 0, 66% 100%, 34% 100%)"><b>Negotiation</b></div><div class="vf-fig"><span class="money">$512,300</span><small>50% of New, 16 deals</small></div></div>
+          <div class="vf-row"><div class="vf-shape" style="background:#06D6A0;color:var(--ink);clip-path:polygon(34% 0, 66% 0, 66% 100%, 34% 100%)"><b>Won</b></div><div class="vf-fig"><span class="money">$330,200</span><small>32% of New, 12 deals</small></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="today" aria-label="Today">
+    <div><div class="faint" style="font-size:13px">Friday, 18 December</div><h2>Today</h2></div>
+    <div class="group">
+      <h3>Overdue <b style="background:var(--raspberry);color:#fff">4</b></h3>
+      <div class="task over"><span class="check"></span><div><div class="t">Send revised pricing</div><div class="s"><span>Northwind Traders</span><span class="d">9 days</span></div></div></div>
+      <div class="task over"><span class="check"></span><div><div class="t">Chase signed renewal</div><div class="s"><span>Dr. Amara Okafor</span><span class="d">4 days</span></div></div></div>
+      <div class="task over"><span class="check"></span><div><div class="t">Book a demo with the IT lead</div><div class="s"><span>Tom Whitlock</span><span class="d">2 days</span></div></div></div>
+      <div class="task over"><span class="check"></span><div><div class="t">Confirm intake form fields</div><div class="s"><span>Elmstead Health</span><span class="d">1 day</span></div></div></div>
+    </div>
+    <div class="group">
+      <h3>Next 7 days <b style="background:var(--bg)">3</b></h3>
+      <div class="task soon"><span class="check"></span><div><div class="t">Call Priya about fleet terms</div><div class="s"><span>Halden Logistics</span><span class="d">Today</span></div></div></div>
+      <div class="task soon"><span class="check"></span><div><div class="t">Send case study</div><div class="s"><span>Marco Ellis</span><span class="d">Mon 21 Dec</span></div></div></div>
+      <div class="task soon"><span class="check"></span><div><div class="t">Check budget sign-off</div><div class="s"><span>Sutter &amp; Vale</span><span class="d">Wed 23 Dec</span></div></div></div>
+    </div>
+    <div class="group">
+      <h3>Recent activity</h3>
+      <div class="act"><span class="ic" style="background:#F78C6B"><i data-lucide="move-right"></i></span><div><div class="t">Moved from Proposal to Negotiation</div><div class="s">Halden Logistics fleet contract, 10:42</div></div></div>
+      <div class="act"><span class="ic" style="background:#118AB2;color:#fff"><i data-lucide="phone"></i></span><div><div class="t">Call with Priya Raman</div><div class="s">10:15</div></div></div>
+      <div class="act"><span class="ic" style="background:#06D6A0"><i data-lucide="trophy"></i></span><div><div class="t">Moved from Negotiation to Won</div><div class="s">Bluepeak Analytics data platform, yesterday</div></div></div>
+      <div class="act"><span class="ic" style="background:#06D6A0"><i data-lucide="user-check"></i></span><div><div class="t">Lena Fischer became a customer</div><div class="s">Yesterday</div></div></div>
+    </div>
+  </aside>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
