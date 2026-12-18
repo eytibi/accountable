@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deals · Accountable mockup</title>
+<link rel="stylesheet" href="mockups.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="wordmark"><span class="mark"></span>Accountable</div>
+    <nav class="nav">
+      <a href="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a href="organizations.html"><i data-lucide="building-2"></i>Organizations</a>
+      <a href="contacts.html"><i data-lucide="users"></i>Contacts</a>
+      <a class="active" href="deals.html"><i data-lucide="handshake"></i>Deals</a>
+      <a href="pipeline.html"><i data-lucide="columns-3"></i>Pipeline</a>
+    </nav>
+    <div class="foot">Every deal, accounted for.</div>
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <h1>Deals</h1>
+        <div class="sub"><span class="num">30</span> deals, <span class="num">13</span> open worth <span class="money">$486,500</span></div>
+      </div>
+      <div class="actions"><a class="btn primary" href="#add"><i data-lucide="plus"></i>Add deal</a></div>
+    </div>
+
+    <section class="panel">
+      <div class="toolbar">
+        <label class="search"><i data-lucide="search"></i><input placeholder="Search deals" aria-label="Search deals"></label>
+        <span class="spacer"></span>
+        <span class="muted" style="font-size:13px">Showing 30 of 30</span>
+      </div>
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Deal</th>
+            <th>Organization</th>
+            <th>Main contact</th>
+            <th>Stage</th>
+            <th class="r">Value</th>
+            <th class="r">Probability</th>
+            <th class="r">Expected</th>
+            <th class="sorted">Close date<span class="arrow"><i data-lucide="arrow-up"></i></span></th>
+            <th style="width:72px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><a class="name" href="deal.html">Intake forms</a></td><td>Elmstead Health</td><td>Nadia Kerr</td><td><span class="tag qualified">Qualified</span></td><td class="r money">$18,000</td><td class="r num">20%</td><td class="r money">$3,600</td><td><span class="num late-text">10 Dec 2026</span> <span class="tag late"><i data-lucide="alert-triangle"></i>Late</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">POS upgrade</a></td><td>Northwind Traders</td><td>Jonas Lindqvist</td><td><span class="tag proposal">Proposal</span></td><td class="r money">$48,000</td><td class="r num">45%</td><td class="r money">$21,600</td><td><span class="num late-text">12 Dec 2026</span> <span class="tag late"><i data-lucide="alert-triangle"></i>Late</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">Clinic renewal</a></td><td>Brightwell Clinic</td><td>Dr. Amara Okafor</td><td><span class="tag negotiation">Negotiation</span></td><td class="r money">$56,000</td><td class="r num">70%</td><td class="r money">$39,200</td><td><span class="num late-text">15 Dec 2026</span> <span class="tag late"><i data-lucide="alert-triangle"></i>Late</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">Data platform</a></td><td>Bluepeak Analytics</td><td>Lena Fischer</td><td><span class="tag won">Won</span></td><td class="r money">$41,300</td><td class="r num">100%</td><td class="r money">$41,300</td><td><span class="num">17 Dec 2026</span></td><td></td></tr>
+          <tr class="hover"><td><a class="name" href="deal.html">ERP pilot</a></td><td>Copperline Manufacturing</td><td>Marco Ellis</td><td><span class="tag proposal">Proposal</span></td><td class="r money">$64,000</td><td class="r num">45%</td><td class="r money">$28,800</td><td><span class="num">8 Jan 2027</span></td><td><span class="row-actions"><a class="btn ghost" href="#add" aria-label="Edit"><i data-lucide="pencil"></i></a><a class="btn ghost" href="#" aria-label="Delete"><i data-lucide="trash-2"></i></a></span></td></tr>
+          <tr><td><a class="name" href="deal.html">Fleet contract</a></td><td>Halden Logistics</td><td>Priya Raman</td><td><span class="tag negotiation">Negotiation</span></td><td class="r money">$72,000</td><td class="r num">70%</td><td class="r money">$50,400</td><td><span class="num">22 Jan 2027</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">CRM migration</a></td><td>Sutter &amp; Vale</td><td>Ruth Abara</td><td><span class="tag proposal">Proposal</span></td><td class="r money">$34,000</td><td class="r num">45%</td><td class="r money">$15,300</td><td><span class="num">22 Jan 2027</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">Support plan</a></td><td>Kestrel Software</td><td>Ines Duarte</td><td><span class="tag qualified">Qualified</span></td><td class="r money">$31,500</td><td class="r num">20%</td><td class="r money">$6,300</td><td><span class="num">28 Jan 2027</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">Reporting suite</a></td><td>Granite Ridge Finance</td><td>Tom Whitlock</td><td><span class="tag qualified">Qualified</span></td><td class="r money">$42,000</td><td class="r num">20%</td><td class="r money">$8,400</td><td><span class="num">4 Feb 2027</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">Loyalty program</a></td><td>Tallis Retail Group</td><td>Owen Price</td><td><span class="tag negotiation">Negotiation</span></td><td class="r money">$30,000</td><td class="r num">70%</td><td class="r money">$21,000</td><td><span class="num">5 Feb 2027</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">Line sensors</a></td><td>Oakmere Foods</td><td>Sam Oduya</td><td><span class="tag qualified">Qualified</span></td><td class="r money">$27,000</td><td class="r num">20%</td><td class="r money">$5,400</td><td><span class="num">15 Feb 2027</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">Route planning</a></td><td>Quayside Freight</td><td class="faint">None</td><td><span class="tag new">New</span></td><td class="r money">$18,000</td><td class="r num">5%</td><td class="r money">$900</td><td><span class="num">26 Feb 2027</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">Booking audit</a></td><td>Fernhill Hotels</td><td>Grace Holm</td><td><span class="tag new">New</span></td><td class="r money">$22,000</td><td class="r num">5%</td><td class="r money">$1,100</td><td><span class="num">12 Mar 2027</span></td><td></td></tr>
+          <tr><td><a class="name" href="deal.html">LMS rollout</a></td><td>Lakeside Academy</td><td>Hannah Burke</td><td><span class="tag new">New</span></td><td class="r money">$24,000</td><td class="r num">5%</td><td class="r money">$1,200</td><td><span class="num">19 Mar 2027</span></td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="table-foot"><span>Sorted by close date. Won and lost deals sit at their actual close date.</span><span>Rows 1 to 14 of 30, scroll for more</span></div>
+    </section>
+  </main>
+</div>
+
+<!-- State: add deal (deals.html#add) -->
+<div class="overlay" id="add">
+  <a class="scrim" href="#" aria-label="Close"></a>
+  <aside class="sheet" role="dialog" aria-labelledby="add-title">
+    <div class="sheet-head"><h2 id="add-title" style="font-size:20px">Add deal</h2><a class="btn ghost" href="#" aria-label="Close"><i data-lucide="x"></i></a></div>
+    <div class="sheet-body">
+      <div class="field"><label>Name</label><div class="input focus">Warehouse scanners, phase 2</div></div>
+      <div class="field"><label>Organization</label><div class="input">Halden Logistics<i data-lucide="chevrons-up-down"></i></div></div>
+      <div class="field"><label>Main contact <span class="opt">optional</span></label><div class="input">Priya Raman<i data-lucide="chevrons-up-down"></i></div><span class="help">Only people at Halden Logistics are listed.</span></div>
+      <div class="field"><label>Stage</label><div class="input"><span style="display:flex;gap:8px;align-items:center"><span class="dot" style="background:#F78C6B"></span>Negotiation</span><i data-lucide="chevrons-up-down"></i></div></div>
+      <div class="row2">
+        <div class="field"><label>Value</label><div class="input mono">$ 38,000</div></div>
+        <div class="field"><label>Probability</label><div class="input mono">70 %</div><span class="help">Negotiation's usual probability.</span></div>
+      </div>
+      <div class="field"><label>Expected close date</label><div class="input mono">15 Dec 2026<i data-lucide="calendar"></i></div><span class="help" style="color:var(--marigold-ink);display:flex;gap:6px;align-items:center"><i data-lucide="alert-triangle" style="width:13px;height:13px"></i>This date has passed, so the deal will show as late.</span></div>
+      <div class="help" style="padding:12px 14px;background:var(--bg);border-radius:10px">Expected revenue <span class="money" style="color:var(--ink);font-weight:600">$26,600</span></div>
+    </div>
+    <div class="sheet-foot"><a class="btn" href="#">Cancel</a><a class="btn primary" href="#">Add deal</a></div>
+  </aside>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard · Accountable mockup</title>
+<link rel="stylesheet" href="mockups.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  .greeting { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--ink-muted); margin-bottom: 2px; }
+  .dash { display: grid; gap: 20px; }
+  .charts { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+  .bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* Funnel: the one bold element */
+  .funnel { display: grid; grid-template-columns: 120px 1fr 200px; row-gap: 10px; column-gap: 18px; align-items: center; }
+  .funnel .stage { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .funnel .track { height: 40px; position: relative; }
+  .funnel .bar { height: 100%; border-radius: 8px; position: relative; display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; font-family: var(--mono); font-size: 13px; font-weight: 600; }
+  .funnel .fig { font-family: var(--mono); font-size: 15px; font-weight: 500; text-align: right; }
+  .funnel .fig small { display: block; font-size: 12px; color: var(--ink-muted); font-weight: 400; }
+  .strip-head { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 0 10px; }
+  .strip { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 3px; }
+  .strip-legend { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 12px; gap: 16px; }
+  .strip-legend div { display: flex; flex-direction: column; gap: 2px; }
+  .strip-legend .lab { display: flex; align-items: center; gap: 8px; color: var(--ink-muted); font-size: 13px; }
+  .strip-legend .money { font-size: 15px; }
+  .strip-legend .exp { font-size: 12px; color: var(--ink-muted); font-family: var(--mono); }
+
+  .fu-group { margin-bottom: 18px; }
+  .fu-group h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .count { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+  .count.over { background: var(--raspberry); color: #fff; }
+  .count.soon { background: var(--bg); color: var(--ink); }
+  .fu { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+  .fu .check { margin-top: 2px; color: var(--ink-faint); }
+  .fu .t { font-weight: 500; }
+  .fu .s { font-size: 13px; color: var(--ink-muted); }
+  .fu .due { font-family: var(--mono); font-size: 12px; text-align: right; white-space: nowrap; }
+  .fu .due.over { color: var(--raspberry-ink); font-weight: 600; }
+
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); align-items: start; }
+  .feed li:first-child { border-top: 0; }
+  .feed .ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+  .feed .ic svg.lucide { width: 14px; height: 14px; }
+  .feed .t { font-weight: 500; }
+  .feed .s { font-size: 13px; color: var(--ink-muted); }
+  .feed .when { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="wordmark"><span class="mark"></span>Accountable</div>
+    <nav class="nav">
+      <a class="active" href="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a href="organizations.html"><i data-lucide="building-2"></i>Organizations</a>
+      <a href="contacts.html"><i data-lucide="users"></i>Contacts</a>
+      <a href="deals.html"><i data-lucide="handshake"></i>Deals</a>
+      <a href="pipeline.html"><i data-lucide="columns-3"></i>Pipeline</a>
+    </nav>
+    <div class="foot">Every deal, accounted for.</div>
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <div class="greeting">Friday, 18 December</div>
+        <h1>Dashboard</h1>
+      </div>
+      <div class="actions">
+        <a class="btn" href="contact.html"><i data-lucide="notebook-pen"></i>Log activity</a>
+        <a class="btn primary" href="deals.html"><i data-lucide="plus"></i>Add deal</a>
+      </div>
+    </div>
+
+    <div class="dash">
+      <section class="kpis">
+        <div class="panel kpi">
+          <div class="label">Open pipeline</div>
+          <div class="figure">$486,500</div>
+          <div class="meta"><span class="num">13</span> open deals, <span class="late-text"><span class="num">3</span> late</span></div>
+        </div>
+        <div class="panel kpi">
+          <div class="label">Expected revenue</div>
+          <div class="figure">$203,200</div>
+          <div class="meta">Value × probability of open deals</div>
+        </div>
+        <div class="panel kpi">
+          <div class="label">Won this month</div>
+          <div class="figure">$72,300</div>
+          <div class="meta"><span class="delta up"><i data-lucide="arrow-up-right"></i>24%</span> vs November, <span class="num">2</span> deals</div>
+        </div>
+        <div class="panel kpi">
+          <div class="label">Win rate</div>
+          <div class="figure">71%</div>
+          <div class="meta"><span class="num">12</span> won, <span class="num">5</span> lost in 6 months</div>
+        </div>
+      </section>
+
+      <section class="charts">
+        <div class="panel">
+          <div class="panel-head"><h2>Revenue won</h2><span class="hint">By close date, last 6 months</span></div>
+          <svg class="chart" viewBox="0 0 580 230" width="100%" role="img" aria-label="Revenue won per month, July to December">
+            <defs>
+              <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#06D6A0" stop-opacity=".28"/>
+                <stop offset="1" stop-color="#06D6A0" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g>
+              <line class="grid" x1="48" x2="560" y1="20" y2="20"/><text x="40" y="24" text-anchor="end">$80k</text>
+              <line class="grid" x1="48" x2="560" y1="60" y2="60"/><text x="40" y="64" text-anchor="end">$60k</text>
+              <line class="grid" x1="48" x2="560" y1="100" y2="100"/><text x="40" y="104" text-anchor="end">$40k</text>
+              <line class="grid" x1="48" x2="560" y1="140" y2="140"/><text x="40" y="144" text-anchor="end">$20k</text>
+              <line class="grid" x1="48" x2="560" y1="180" y2="180" style="stroke:#CDD8DB"/><text x="40" y="184" text-anchor="end">$0</text>
+            </g>
+            <path d="M72 103 L166 76 L260 97.6 L354 44.4 L448 63.2 L542 35.4 L542 180 L72 180 Z" fill="url(#area)"/>
+            <path d="M72 103 L166 76 L260 97.6 L354 44.4 L448 63.2 L542 35.4" fill="none" stroke="#06D6A0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            <g fill="#fff" stroke="#06D6A0" stroke-width="2.5">
+              <circle cx="72" cy="103" r="4.5"/><circle cx="166" cy="76" r="4.5"/><circle cx="260" cy="97.6" r="4.5"/>
+              <circle cx="354" cy="44.4" r="4.5"/><circle cx="448" cy="63.2" r="4.5"/><circle cx="542" cy="35.4" r="6" fill="#06D6A0"/>
+            </g>
+            <g text-anchor="middle">
+              <text x="72" y="204">Jul</text><text x="166" y="204">Aug</text><text x="260" y="204">Sep</text>
+              <text x="354" y="204">Oct</text><text x="448" y="204">Nov</text><text x="542" y="204" style="fill:#073B4C;font-weight:600">Dec</text>
+            </g>
+            <!-- tooltip on hover state, shown on Oct -->
+            <g transform="translate(300 2)">
+              <rect width="108" height="34" rx="7" fill="#073B4C"/>
+              <text x="10" y="14" style="fill:#CDD8DB;font-size:10px">October, 3 deals</text>
+              <text x="10" y="28" style="fill:#fff;font-size:12px;font-weight:600">$67,800</text>
+            </g>
+          </svg>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Deals won and lost</h2>
+            <div class="legend"><span><i style="background:#06D6A0"></i>Won</span><span><i style="background:#EF476F"></i>Lost</span></div>
+          </div>
+          <svg class="chart" viewBox="0 0 400 230" width="100%" role="img" aria-label="Deals won and lost per month">
+            <line class="grid" x1="30" x2="390" y1="20" y2="20"/><text x="22" y="24" text-anchor="end">4</text>
+            <line class="grid" x1="30" x2="390" y1="60" y2="60"/><text x="22" y="64" text-anchor="end">3</text>
+            <line class="grid" x1="30" x2="390" y1="100" y2="100"/><text x="22" y="104" text-anchor="end">2</text>
+            <line class="grid" x1="30" x2="390" y1="140" y2="140"/><text x="22" y="144" text-anchor="end">1</text>
+            <line x1="30" x2="390" y1="180" y2="180" stroke="#CDD8DB"/><text x="22" y="184" text-anchor="end">0</text>
+            <!-- won: 1,2,2,3,2,2 lost: 1,0,1,1,1,1 ; group centers 60 + i*60 -->
+            <g fill="#06D6A0">
+              <rect x="41" y="140" width="18" height="40" rx="4"/>
+              <rect x="101" y="100" width="18" height="80" rx="4"/>
+              <rect x="161" y="100" width="18" height="80" rx="4"/>
+              <rect x="221" y="60" width="18" height="120" rx="4"/>
+              <rect x="281" y="100" width="18" height="80" rx="4"/>
+              <rect x="341" y="100" width="18" height="80" rx="4"/>
+            </g>
+            <g fill="#EF476F">
+              <rect x="62" y="140" width="18" height="40" rx="4"/>
+              <rect x="182" y="140" width="18" height="40" rx="4"/>
+              <rect x="242" y="140" width="18" height="40" rx="4"/>
+              <rect x="302" y="140" width="18" height="40" rx="4"/>
+              <rect x="362" y="140" width="18" height="40" rx="4"/>
+            </g>
+            <g text-anchor="middle">
+              <text x="60" y="204">Jul</text><text x="120" y="204">Aug</text><text x="180" y="204">Sep</text>
+              <text x="240" y="204">Oct</text><text x="300" y="204">Nov</text><text x="360" y="204" style="fill:#073B4C;font-weight:600">Dec</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Pipeline</h2><span class="hint">Value of deals that reached each stage, all time</span></div>
+        <div class="funnel">
+          <div class="stage"><span class="dot" style="background:#CDD8DB"></span>New</div>
+          <div class="track"><div class="bar" style="width:100%;background:#CDD8DB">30 deals</div></div>
+          <div class="fig">$1,032,700<small>100%</small></div>
+
+          <div class="stage"><span class="dot" style="background:#118AB2"></span>Qualified</div>
+          <div class="track"><div class="bar" style="width:86%;background:#118AB2;color:#fff">26 deals</div></div>
+          <div class="fig">$892,000<small>86% of New</small></div>
+
+          <div class="stage"><span class="dot" style="background:#FFC145"></span>Proposal</div>
+          <div class="track"><div class="bar" style="width:68%;background:#FFC145">21 deals</div></div>
+          <div class="fig">$701,500<small>68% of New</small></div>
+
+          <div class="stage"><span class="dot" style="background:#F78C6B"></span>Negotiation</div>
+          <div class="track"><div class="bar" style="width:50%;background:#F78C6B">16 deals</div></div>
+          <div class="fig">$512,300<small>50% of New</small></div>
+
+          <div class="stage"><span class="dot" style="background:#06D6A0"></span>Won</div>
+          <div class="track"><div class="bar" style="width:32%;background:#06D6A0">12 deals</div></div>
+          <div class="fig">$330,200<small>32% of New</small></div>
+        </div>
+
+        <div class="strip-head"><h3>Open today</h3><span class="hint muted" style="font-size:13px"><span class="money">$486,500</span> in 13 deals</span></div>
+        <div class="strip" aria-hidden="true">
+          <span style="flex:64000;background:#CDD8DB"></span>
+          <span style="flex:118500;background:#118AB2"></span>
+          <span style="flex:146000;background:#FFC145"></span>
+          <span style="flex:158000;background:#F78C6B"></span>
+        </div>
+        <div class="strip-legend">
+          <div><span class="lab"><span class="dot" style="background:#CDD8DB"></span>New, 3 deals</span><span class="money">$64,000</span><span class="exp">$3,200 expected</span></div>
+          <div><span class="lab"><span class="dot" style="background:#118AB2"></span>Qualified, 4 deals</span><span class="money">$118,500</span><span class="exp">$23,700 expected</span></div>
+          <div><span class="lab"><span class="dot" style="background:#FFC145"></span>Proposal, 3 deals</span><span class="money">$146,000</span><span class="exp">$65,700 expected</span></div>
+          <div><span class="lab"><span class="dot" style="background:#F78C6B"></span>Negotiation, 3 deals</span><span class="money">$158,000</span><span class="exp">$110,600 expected</span></div>
+        </div>
+      </section>
+
+      <section class="bottom">
+        <div class="panel">
+          <div class="panel-head"><h2>Follow-ups</h2><span class="hint">Not done yet</span></div>
+          <div class="fu-group">
+            <h3>Overdue <span class="count over">4</span></h3>
+            <div class="fu"><span class="check"></span><div><div class="t">Send revised pricing</div><div class="s"><a href="deal.html">Northwind Traders POS upgrade</a></div></div><div class="due over">9 days overdue</div></div>
+            <div class="fu"><span class="check"></span><div><div class="t">Chase signed renewal</div><div class="s"><a href="contact.html">Dr. Amara Okafor</a>, Brightwell Clinic renewal</div></div><div class="due over">4 days overdue</div></div>
+            <div class="fu"><span class="check"></span><div><div class="t">Book a demo with the IT lead</div><div class="s"><a href="contact.html">Tom Whitlock</a>, Granite Ridge Finance</div></div><div class="due over">2 days overdue</div></div>
+            <div class="fu"><span class="check"></span><div><div class="t">Confirm intake form fields</div><div class="s"><a href="deal.html">Elmstead Health intake forms</a></div></div><div class="due over">Yesterday</div></div>
+          </div>
+          <div class="fu-group" style="margin-bottom:0">
+            <h3>Next 7 days <span class="count soon">3</span></h3>
+            <div class="fu"><span class="check"></span><div><div class="t">Call Priya about fleet terms</div><div class="s"><a href="contact.html">Priya Raman</a>, Halden Logistics fleet contract</div></div><div class="due">Today</div></div>
+            <div class="fu"><span class="check"></span><div><div class="t">Send case study</div><div class="s"><a href="contact.html">Marco Ellis</a>, Copperline Manufacturing</div></div><div class="due">Mon 21 Dec</div></div>
+            <div class="fu"><span class="check"></span><div><div class="t">Check budget sign-off</div><div class="s"><a href="deal.html">Sutter &amp; Vale CRM migration</a></div></div><div class="due">Wed 23 Dec</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Recent activity</h2><span class="hint">Latest 10</span></div>
+          <ul class="feed">
+            <li><span class="ic" style="background:#F78C6B"><i data-lucide="move-right"></i></span><div><div class="t">Moved from Proposal to Negotiation</div><div class="s"><a href="deal.html">Halden Logistics fleet contract</a></div></div><span class="when">10:42</span></li>
+            <li><span class="ic" style="background:#118AB2;color:#fff"><i data-lucide="phone"></i></span><div><div class="t">Call with Priya Raman</div><div class="s">Agreed a 3-year term if the pilot price holds.</div></div><span class="when">10:15</span></li>
+            <li><span class="ic" style="background:#06D6A0"><i data-lucide="trophy"></i></span><div><div class="t">Moved from Negotiation to Won</div><div class="s"><a href="deal.html">Bluepeak Analytics data platform</a></div></div><span class="when">Yesterday</span></li>
+            <li><span class="ic" style="background:#06D6A0"><i data-lucide="user-check"></i></span><div><div class="t">Lena Fischer became a customer</div><div class="s">When Bluepeak Analytics data platform was won</div></div><span class="when">Yesterday</span></li>
+            <li><span class="ic" style="background:#FFC145"><i data-lucide="mail"></i></span><div><div class="t">Email to Marco Ellis</div><div class="s">Sent the ERP pilot proposal and timeline.</div></div><span class="when">16 Dec</span></li>
+            <li><span class="ic" style="background:#CDD8DB"><i data-lucide="sticky-note"></i></span><div><div class="t">Note on Fernhill Hotels booking audit</div><div class="s">Three sites, decision maker is the COO.</div></div><span class="when">15 Dec</span></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>

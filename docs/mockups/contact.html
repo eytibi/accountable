@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Priya Raman · Accountable mockup</title>
+<link rel="stylesheet" href="mockups.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  .hero { display: flex; gap: 18px; align-items: center; }
+  .hero .meta { color: var(--ink-muted); margin-top: 4px; display: flex; gap: 10px; align-items: center; }
+  .composer { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--bg); border-radius: 12px; margin-bottom: 8px; }
+  .composer .input { background: #fff; }
+  .composer .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .composer .row .field { flex: 1; min-width: 150px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="wordmark"><span class="mark"></span>Accountable</div>
+    <nav class="nav">
+      <a href="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+      <a href="organizations.html"><i data-lucide="building-2"></i>Organizations</a>
+      <a class="active" href="contacts.html"><i data-lucide="users"></i>Contacts</a>
+      <a href="deals.html"><i data-lucide="handshake"></i>Deals</a>
+      <a href="pipeline.html"><i data-lucide="columns-3"></i>Pipeline</a>
+    </nav>
+    <div class="foot">Every deal, accounted for.</div>
+  </aside>
+
+  <main class="main">
+    <div class="crumbs"><a href="contacts.html">Contacts</a><i data-lucide="chevron-right"></i><span>Priya Raman</span></div>
+    <div class="page-head">
+      <div class="hero">
+        <span class="avatar lg">PR</span>
+        <div>
+          <h1>Priya Raman</h1>
+          <div class="meta"><span class="tag qualified">Qualified</span><span>Head of operations at <a href="organization.html">Halden Logistics</a></span></div>
+        </div>
+      </div>
+      <div class="actions"><a class="btn" href="contacts.html#add"><i data-lucide="pencil"></i>Edit</a><a class="btn" href="#"><i data-lucide="trash-2"></i>Delete</a></div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head"><h2>Details</h2></div>
+          <dl class="fields">
+            <dt>Email</dt><dd><a href="#">priya.raman@halden.example</a></dd>
+            <dt>Phone</dt><dd class="num">+1 312 555 0101</dd>
+            <dt>Job title</dt><dd>Head of operations</dd>
+            <dt>Organization</dt><dd><a href="organization.html">Halden Logistics</a></dd>
+            <dt>Status</dt><dd>Qualified</dd>
+            <dt>Added</dt><dd class="num">3 Aug 2026</dd>
+          </dl>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Deals</h2><span class="hint">As main contact</span></div>
+          <ul class="mini-list">
+            <li><div><a class="title" href="deal.html">Fleet contract</a><div class="sub"><span class="money">$72,000</span>, closes <span class="num">22 Jan 2027</span></div></div><span class="tag negotiation">Negotiation</span></li>
+            <li><div><a class="title" href="deal.html">Depot tablets</a><div class="sub"><span class="money">$9,500</span>, lost <span class="num">14 Oct 2026</span></div></div><span class="tag lost">Lost</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Timeline</h2><span class="hint">Newest first</span></div>
+
+        <div class="composer">
+          <div class="seg"><span class="on"><i data-lucide="phone"></i>Call</span><span><i data-lucide="mail"></i>Email</span><span><i data-lucide="sticky-note"></i>Note</span></div>
+          <div class="input area focus">Talked through the fleet terms. She wants a quarterly review clause.</div>
+          <div class="row">
+            <div class="field"><label>When</label><div class="input mono">18 Dec 2026, 14:30</div></div>
+            <div class="field"><label>Deal <span class="opt">optional</span></label><div class="input">Fleet contract<i data-lucide="chevrons-up-down"></i></div></div>
+            <div class="field"><label>Follow-up <span class="opt">optional</span></label><div class="input mono">8 Jan 2027<i data-lucide="calendar"></i></div></div>
+            <a class="btn primary" href="#">Log call</a>
+          </div>
+        </div>
+
+        <ul class="timeline">
+          <li class="tl">
+            <span class="badge call"><i data-lucide="phone"></i></span>
+            <div>
+              <div class="what">Call</div>
+              <div class="body">Agreed a 3-year term if the pilot price holds. Needs sign-off from finance.</div>
+              <div class="followup upcoming"><span class="check"></span>Follow up today: call Priya about fleet terms</div>
+              <div class="links"><span>Also on <a href="deal.html">Fleet contract</a></span></div>
+            </div>
+            <div><div class="when">18 Dec 2026<br>10:15</div><div class="tl-actions"><a class="btn ghost" href="#" aria-label="Edit"><i data-lucide="pencil"></i></a><a class="btn ghost" href="#" aria-label="Delete"><i data-lucide="trash-2"></i></a></div></div>
+          </li>
+          <li class="tl">
+            <span class="badge email"><i data-lucide="mail"></i></span>
+            <div>
+              <div class="what">Email</div>
+              <div class="body">Sent the revised fleet proposal with volume pricing for 120 vehicles.</div>
+              <div class="links"><span>Also on <a href="deal.html">Fleet contract</a></span></div>
+            </div>
+            <div><div class="when">9 Dec 2026<br>16:02</div></div>
+          </li>
+          <li class="tl">
+            <span class="badge note"><i data-lucide="sticky-note"></i></span>
+            <div>
+              <div class="what">Note</div>
+              <div class="body">Prefers email before 10am. Moving depots in March, so timing matters.</div>
+              <div class="followup"><span class="check on"></span><span style="text-decoration:line-through">Send depot move checklist</span>, done</div>
+            </div>
+            <div><div class="when">24 Nov 2026<br>11:40</div></div>
+          </li>
+          <li class="tl">
+            <span class="badge call"><i data-lucide="phone"></i></span>
+            <div>
+              <div class="what">Call</div>
+              <div class="body">Intro call. Halden runs 120 vans across 4 depots and plans by spreadsheet today.</div>
+            </div>
+            <div><div class="when">3 Aug 2026<br>15:00</div></div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>
