@@ -122,29 +122,38 @@ Each requirement has an ID so that tests and `docs/STATUS.md` can refer to it.
 ```
 accountable/
 ├── package.json          npm scripts, workspaces: ["frontend"], devDeps: concurrently, @playwright/test
-├── pyproject.toml        backend deps (uv)
+├── pyproject.toml        backend deps (uv); installs backend/app as the package `app`
 ├── uv.lock
 ├── backend/
 │   ├── app/
-│   │   ├── main.py       FastAPI app, routers, startup (create + seed if new)
-│   │   ├── db.py         engine, metadata, tables (SQLAlchemy Core)
-│   │   ├── schemas.py    Pydantic models for requests and responses
-│   │   ├── rules.py      stage probabilities, stage-change side effects, late, expected revenue
-│   │   ├── routers/      organizations, contacts, deals, activities, dashboard
+│   │   ├── main.py       FastAPI app, includes each area's router, startup (create + seed if new)
+│   │   ├── core/         db.py (engine, settings), tables.py (all tables, one MetaData), clock.py
+│   │   ├── organizations/  router.py, schemas.py, service.py
+│   │   ├── contacts/       router.py, schemas.py, service.py
+│   │   ├── deals/          router.py, schemas.py, service.py, stages.py (stage rules, positions)
+│   │   ├── activities/     router.py, schemas.py, service.py
+│   │   ├── dashboard/      router.py, service.py
 │   │   └── seed.py       sample data generator, also run by `npm run seed`
 │   └── tests/            pytest
 ├── frontend/
 │   ├── package.json
 │   ├── vite.config.ts    proxy /api → backend
 │   └── src/
-│       ├── api/          typed fetch client + TanStack Query hooks
-│       ├── components/   design system pieces (Button, Panel, Tag, Dialog, DataTable, …)
-│       ├── features/     dashboard, organizations, contacts, deals, pipeline, activities
+│       ├── app/          App, routes, icon rail, query client
+│       ├── api/          client.ts: the typed fetch wrapper only
+│       ├── components/   shared UI used by two or more features (Button, Panel, Tag, Dialog, DataTable, …)
+│       ├── features/     organizations, contacts, deals, activities, pipeline, dashboard:
+│       │                 each with its own api.ts (types + TanStack Query hooks), pages, forms, schema.ts
 │       ├── lib/          money/date formatting, stage metadata
 │       └── styles/       tokens.css, global.css
 ├── e2e/                  Playwright Test specs + playwright.config.ts
 └── data/                 accountable.db (git-ignored)
 ```
+
+**Code layout.** Code is grouped by business area, not by kind of code, so a future area such as invoices is a new folder and existing areas barely change.
+
+- **Backend:** each area has a `router.py` (HTTP only), `schemas.py` (Pydantic) and `service.py` (plain functions that take a connection and return data). An area's delete rules live in its own service. `core/` holds what every area shares. There's no repository layer, no base CRUD class and no dependency-injection framework: SQLAlchemy Core already separates the code from the database.
+- **Frontend:** each feature owns its API hooks and types. `components/` holds only UI that two or more features use.
 
 **Libraries**, chosen because they are popular and well supported:
 
@@ -167,8 +176,10 @@ accountable/
 
 **Scripts** in the root `package.json`:
 
-- `dev`: `concurrently "uv run uvicorn backend.app.main:app --reload --port 8000" "npm run dev -w frontend"`
-- `seed`: `uv run python -m backend.app.seed`
+- `dev`: `concurrently "uv run uvicorn app.main:app --reload --reload-dir backend --port 8000" "npm run dev -w frontend"`
+- `seed`: `uv run python -m app.seed`
+
+`app` is importable from anywhere because uv installs `backend/app` as the project's own package (`uv_build` with `module-root = "backend"`), so uvicorn, pytest and `python -m` need no path settings.
 - `test`: `npm run test -w frontend && uv run pytest && playwright test`. Playwright's `webServer` starts both servers with the test database.
 
 ### 2.2 Data model (SQLite via SQLAlchemy Core)
@@ -216,7 +227,7 @@ activities     id PK, type CHECK IN (note, call, email, stage_change, status_cha
 | `GET /dashboard` | KPIs, monthly series, funnel, stage totals, follow-ups and recent activity, in one response |
 | `GET /meta` | stages with their probabilities and colors, and the industries list |
 
-Validation errors return a 422 with errors by field, which the forms show under each field. The rules in `rules.py` are plain functions that take a connection, so pytest can test them directly.
+Validation errors return a 422 with errors by field, which the forms show under each field. The rules in each area's `service.py`, and the stage rules in `deals/stages.py`, are plain functions that take a connection, so pytest can test them directly.
 
 ### 2.4 Visual design
 
