@@ -1,0 +1,41 @@
+/* Design tokens (spec 2.4). Text pairs are checked for WCAG AA by contrast.test.ts. */
+:root {
+  --bg: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  /* Midnight at about 70% on white: 65% falls just short of 4.5:1. */
+  --ink-muted: #4D737F;
+  --line: rgb(205 216 219 / 60%);
+  --line-solid: #CDD8DB;
+
+  --sea-green: #06D6A0;
+  --sea-green-hover: #05C392;
+  --sea-green-ink: #047A5C;
+  --marigold: #FFC145;
+  --marigold-ink: #8A5D00;
+  --coral: #F78C6B;
+  --coral-ink: #A8432A;
+  --cerulean: #118AB2;
+  /* Cerulean and Raspberry are too light for small white text and for text
+     on white, so fills behind white text and links use these darker shades. */
+  --cerulean-ink: #0E7A9E;
+  --cerulean-fill: #0E7A9E;
+  --raspberry: #EF476F;
+  --raspberry-fill: #D13259;
+  --raspberry-ink: #C42651;
+  --raspberry-tint: #FDECF0;
+  --sea-mist: #CDD8DB;
+  --band: #073B4C;
+  --band-late: #FF8FA8;
+  --white: #FFFFFF;
+
+  --radius-panel: 14px;
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --shadow: 0 1px 2px rgb(7 59 76 / 6%), 0 4px 16px rgb(7 59 76 / 6%);
+  --shadow-lift: 0 2px 4px rgb(7 59 76 / 8%), 0 12px 32px rgb(7 59 76 / 16%);
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}

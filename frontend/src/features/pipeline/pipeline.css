@@ -1,0 +1,63 @@
+/* Pipeline board (spec 2.4, docs/mockups/pipeline.html) */
+.pipeline.content { padding: 24px 28px 40px; }
+.summary {
+  display: flex; align-items: center; gap: 28px; background: var(--band); color: var(--sea-mist);
+  border-radius: var(--radius-panel); padding: 14px 22px; margin-bottom: 18px;
+}
+.summary h1 { color: var(--white); font-size: 22px; margin-right: auto; }
+.summary .s { display: flex; flex-direction: column; }
+.summary .l { font-size: 12px; color: var(--sea-mist); }
+.summary .v { font-family: var(--mono); font-size: 20px; color: var(--white); font-variant-numeric: tabular-nums; }
+.summary .v.late { color: var(--band-late); }
+
+.board { display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)) 210px; gap: 12px; align-items: start; }
+.board .col { background: var(--panel); border-radius: var(--radius-panel); box-shadow: var(--shadow); overflow: hidden; }
+.board .head { padding: 12px 14px; }
+.board .head .r1 { display: flex; justify-content: space-between; align-items: center; }
+.board .head h2 { font-size: 15px; font-weight: 700; }
+.board .head .n { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / 45%); }
+.board .head:not([data-light]) .n { background: rgb(255 255 255 / 22%); }
+.board .head .r2 { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; margin-top: 6px; }
+.board .cards { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 64px; border-radius: 0 0 10px 10px; transition: background .12s; }
+.board .cards.over { background: #F6F9FA; }
+.board .drop-hint { margin: 0; padding: 16px 4px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-muted); }
+
+.card { border-radius: var(--radius-card); background: var(--bg); padding: 11px 12px; cursor: grab; touch-action: none; outline-offset: 2px; }
+.card:hover { box-shadow: inset 0 0 0 1px var(--sea-mist); }
+.card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card .n { font-weight: 600; color: var(--ink); }
+.card .n:hover { text-decoration: underline; }
+.card .v { font-family: var(--mono); font-weight: 600; font-size: 13px; white-space: nowrap; }
+.card .o { font-size: 13px; color: var(--ink-muted); }
+.card .b { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: var(--ink-muted); }
+.card .b .p { display: inline-flex; gap: 8px; align-items: center; }
+.card .b .d { font-family: var(--mono); }
+.card.late { box-shadow: inset 0 0 0 1.5px rgb(239 71 111 / 70%); background: var(--panel); }
+.card.late .d { color: var(--raspberry-ink); font-weight: 600; }
+.card.placeholder, .mini.placeholder { opacity: .35; }
+.card.dragging { background: var(--panel); box-shadow: var(--shadow-lift); transform: rotate(-1.5deg); cursor: grabbing; }
+
+.board .add {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; width: 100%;
+  border: 0; background: none; color: var(--ink-muted); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.board .add:hover { color: var(--ink); background: #F6F9FA; }
+.board .closed { display: flex; flex-direction: column; gap: 12px; }
+.mini { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 7px 10px; border-radius: 8px; background: var(--bg); cursor: grab; touch-action: none; }
+.mini a { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini .v { font-family: var(--mono); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.board .more { display: block; width: 100%; border: 0; background: none; font-size: 12px; color: var(--ink-muted); text-align: center; padding: 4px 0 12px; cursor: pointer; }
+.board .more:hover { color: var(--ink); text-decoration: underline; }
+
+/* 1024 to 1279 px: the columns narrow, so Won and Lost stay in view. */
+@media (max-width: 1279px) {
+  .pipeline.content { padding: 20px 16px 32px; }
+  .summary { gap: 18px; }
+  .board { grid-template-columns: repeat(4, minmax(0, 1fr)) 172px; gap: 8px; }
+  .board .head { padding: 10px; }
+  .board .head .r2 { flex-direction: column; gap: 2px; }
+  .board .cards { padding: 8px; }
+  .card { padding: 10px; }
+  .card .top { flex-direction: column; gap: 2px; }
+  .card .b { flex-wrap: wrap; gap: 4px; }
+}

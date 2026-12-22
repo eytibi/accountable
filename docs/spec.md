@@ -254,7 +254,7 @@ Validation errors return a 422 with errors by field, which the forms show under 
 | `--radius` | 14px panels, 10px cards, 8px inputs and buttons | |
 | `--shadow` | `0 1px 2px rgb(7 59 76 / 6%), 0 4px 16px rgb(7 59 76 / 6%)` | panels: lift without an outline |
 
-Text tokens are checked for WCAG AA contrast (4.5:1) during the build and adjusted if they fall short. Text on a fill follows the brand: Midnight on Sea Green, Marigold, Coral and Sea Mist, white on Cerulean and Raspberry.
+Text tokens are checked for WCAG AA contrast (4.5:1) during the build and adjusted if they fall short. Text on a fill follows the brand: Midnight on Sea Green, Marigold, Coral and Sea Mist, white on Cerulean and Raspberry. White on brand Cerulean (about 4.0:1) and Raspberry (about 4.1:1) falls short, so where white text sits on them the fill is a darker shade: `#0E7A9E` for Cerulean and `#D13259` for Raspberry. Muted text is `#4D737F`, and links use `#0E7A9E`. `frontend/src/styles/contrast.test.ts` checks every pair at 4.5:1 or more. (Bold 14px text doesn't count as large text under WCAG, so keeping the brand fills with bold text wasn't enough.)
 
 **Type.**
 
