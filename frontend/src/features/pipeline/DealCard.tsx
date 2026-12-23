@@ -18,8 +18,7 @@ export function CardBody({ deal }: { deal: Deal }) {
       <div className="o">{deal.organization?.name ?? "No organization"}</div>
       <div className="b">
         <span className="p">
-          {deal.late && <LateTag />}
-          <span>{deal.probability}%</span>
+          {deal.late ? <LateTag /> : <span>{deal.probability}%</span>}
         </span>
         <span className="d">{formatDate(deal.close_date)}</span>
       </div>

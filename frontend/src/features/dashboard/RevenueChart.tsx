@@ -24,7 +24,7 @@ export function revenuePoints(dashboard: Pick<Dashboard, "monthly" | "forecast">
 
 const INK = "#073B4C";
 const MUTED = "#4D737F";
-const axis = { fontFamily: "JetBrains Mono, monospace", fontSize: 11, fill: MUTED };
+const axis = { fontFamily: "JetBrains Mono, monospace", fontSize: 12, fill: MUTED };
 
 function TooltipBox({ active, payload }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
@@ -51,15 +51,25 @@ export function RevenueChart({ dashboard }: { dashboard: Dashboard }) {
     function PointLabel(props: { x?: number | string; y?: number | string; index?: number; value?: unknown }) {
       const point = data[props.index ?? -1];
       if (!point || point.month !== month || (key === "expected" && !point.forecast)) return null;
+      // This month's figure sits up and to the left of its point, clear of the "Today" label, as in the mockup.
+      const won = key === "won";
       return (
-        <text x={Number(props.x)} y={Number(props.y) - 12} textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize={11} fontWeight={600} fill={color}>
+        <text
+          x={Number(props.x) - (won ? 10 : 0)}
+          y={Number(props.y) - (won ? 10 : 14)}
+          textAnchor={won ? "end" : "middle"}
+          fontFamily="JetBrains Mono, monospace"
+          fontSize={12}
+          fontWeight={600}
+          fill={color}
+        >
           {formatMoney(Number(props.value))}
         </text>
       );
     };
 
   return (
-    <LineChart responsive style={{ width: "100%", height: 250 }} data={data} margin={{ top: 24, right: 16, bottom: 0, left: 4 }} accessibilityLayer>
+    <LineChart responsive style={{ width: "100%", height: 290 }} data={data} margin={{ top: 28, right: 16, bottom: 0, left: 4 }} accessibilityLayer>
       <CartesianGrid vertical={false} stroke="rgb(205 216 219 / 60%)" />
       {first && last && <ReferenceArea x1={first} x2={last} fill="#FFC145" fillOpacity={0.1} ifOverflow="extendDomain" />}
       <XAxis
@@ -83,7 +93,7 @@ export function RevenueChart({ dashboard }: { dashboard: Dashboard }) {
         stroke={INK}
         strokeDasharray="3 4"
         strokeOpacity={0.5}
-        label={{ value: "Today", position: "insideBottomLeft", fill: INK, fontSize: 11, fontWeight: 600, fontFamily: "JetBrains Mono, monospace" }}
+        label={{ value: "Today", position: "insideTopLeft", offset: 6, fill: INK, fontSize: 12, fontWeight: 600, fontFamily: "JetBrains Mono, monospace" }}
       />
       <Tooltip content={TooltipBox} cursor={{ stroke: "#CDD8DB" }} />
       <Line

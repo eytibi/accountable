@@ -1,6 +1,6 @@
 import { isYesterday } from "date-fns";
 import { Link } from "react-router";
-import { formatDate, formatLongDay, formatTime, parseDate, relativeDue } from "../../lib/dates";
+import { followUpDue, formatDate, formatLongDay, formatTime, parseDate } from "../../lib/dates";
 import { ActivityIcon } from "../activities/ActivityIcon";
 import type { Activity } from "../activities/api";
 import { useMarkDone, type Dashboard } from "./api";
@@ -14,7 +14,7 @@ function Linked({ activity }: { activity: Activity }) {
 
 function Task({ activity, kind, today }: { activity: Activity; kind: "over" | "soon"; today: string }) {
   const markDone = useMarkDone();
-  const due = relativeDue(activity.follow_up_date!, today);
+  const due = followUpDue(activity.follow_up_date!, today);
   return (
     <li className={`task ${kind}`} data-activity-id={activity.id}>
       <input
@@ -27,7 +27,8 @@ function Task({ activity, kind, today }: { activity: Activity; kind: "over" | "s
         <div className="s">
           <Linked activity={activity} />
           <span className="d" title={formatDate(activity.follow_up_date!)}>
-            {due.charAt(0).toUpperCase() + due.slice(1)}
+            {due}
+            {kind === "over" && <span className="visually-hidden"> overdue</span>}
           </span>
         </div>
       </div>

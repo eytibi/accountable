@@ -2,7 +2,7 @@ import { Bar, BarChart, LabelList, ReferenceLine, Tooltip, XAxis, YAxis, type To
 import { formatMonth, formatMonthLong } from "../../lib/dates";
 import type { Dashboard } from "./api";
 
-const axis = { fontFamily: "JetBrains Mono, monospace", fontSize: 11, fill: "#4D737F" };
+const axis = { fontFamily: "JetBrains Mono, monospace", fontSize: 13, fill: "#4D737F" };
 
 function TooltipBox({ active, payload }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
@@ -24,7 +24,7 @@ export function WonLostChart({ monthly }: { monthly: Dashboard["monthly"] }) {
   return (
     <BarChart
       responsive
-      style={{ width: "100%", height: 210 }}
+      style={{ width: "100%", height: 240 }}
       data={data}
       stackOffset="sign"
       margin={{ top: 22, right: 8, bottom: 0, left: 8 }}
@@ -34,7 +34,7 @@ export function WonLostChart({ monthly }: { monthly: Dashboard["monthly"] }) {
       <YAxis hide domain={[-top - 0.5, top + 0.5]} />
       <ReferenceLine y={0} stroke="#CDD8DB" />
       <Tooltip content={TooltipBox} cursor={{ fill: "rgb(205 216 219 / 25%)" }} />
-      <Bar dataKey="won" name="Won" stackId="a" fill="#06D6A0" radius={[4, 4, 0, 0]} maxBarSize={30} isAnimationActive={false}>
+      <Bar dataKey="won" name="Won" stackId="a" fill="#06D6A0" radius={4} maxBarSize={34} isAnimationActive={false}>
         <LabelList
           dataKey="won"
           position="top"
@@ -42,7 +42,7 @@ export function WonLostChart({ monthly }: { monthly: Dashboard["monthly"] }) {
           style={{ fill: "#047A5C", fontSize: 13, fontWeight: 600, fontFamily: "JetBrains Mono, monospace" }}
         />
       </Bar>
-      <Bar dataKey="lost" name="Lost" stackId="a" fill="#EF476F" radius={[0, 0, 4, 4]} maxBarSize={30} isAnimationActive={false} />
+      <Bar dataKey="lost" name="Lost" stackId="a" fill="#EF476F" radius={4} maxBarSize={34} isAnimationActive={false} />
     </BarChart>
   );
 }

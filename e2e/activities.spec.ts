@@ -1,4 +1,4 @@
-import { test, expect, isoDay, make, shownDate, toast, uniqueName } from "./fixtures";
+import { test, expect, isoDay, make, shownDate, shownShortDay, toast, uniqueName } from "./fixtures";
 
 test("a call with a follow-up shows at the top of both timelines", async ({ page, request }) => {
   const org = await make.org(request);
@@ -35,7 +35,7 @@ test("a call with a follow-up shows at the top of both timelines", async ({ page
   await page.getByRole("link", { name: "Dashboard" }).click();
   const upcoming = page.getByRole("region", { name: /Next 7 days/ });
   const task = upcoming.getByRole("listitem").filter({ hasText: description });
-  await expect(task).toContainText("Tomorrow");
+  await expect(task).toContainText(shownShortDay(isoDay(1)));
   await task.getByRole("checkbox", { name: `Mark done: ${description}` }).check();
   await expect(task).toHaveCount(0);
   await toast(page, "Follow-up marked done");

@@ -70,6 +70,14 @@ export function relativeDue(value: string | Date, today: string | Date = new Dat
   return `${late} ${late === 1 ? "day" : "days"} overdue`;
 }
 
+/** The dashboard's follow-up dates: overdue ones say how late ("9 days"), coming ones say when ("Today", "Mon 21 Dec"). */
+export function followUpDue(value: string, today: string | Date = new Date()): string {
+  const days = daysFromToday(value, today);
+  if (days === 0) return "Today";
+  if (days > 0) return formatShortDay(value);
+  return `${-days} ${days === -1 ? "day" : "days"}`;
+}
+
 /** R-REC-5: open and its close date is before today. */
 export function isLate(stage: string, closeDate: string, today: string | Date = new Date()): boolean {
   return stage !== "won" && stage !== "lost" && daysFromToday(closeDate, today) < 0;

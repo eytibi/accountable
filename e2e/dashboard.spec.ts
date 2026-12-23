@@ -12,11 +12,10 @@ test("the KPI figures match the API", async ({ page, request }) => {
   await expect(page.getByTestId("kpi-expected")).toContainText(money(k.expected_revenue));
   const won = page.getByTestId("kpi-won");
   await expect(won).toContainText(money(k.won_this_month_value));
-  await expect(won).toContainText(`${k.won_this_month_count} deal`);
   if (k.won_change_pct !== null) await expect(won).toContainText(`${k.won_change_pct >= 0 ? "+" : ""}${k.won_change_pct}%`);
   const rate = page.getByTestId("kpi-winrate");
   await expect(rate).toContainText(`${k.win_rate}%`);
-  await expect(rate).toContainText(`${k.win_rate_won} won, ${k.win_rate_lost} lost`);
+  await expect(rate).toContainText("Last 6 months");
 });
 
 test("the charts and the funnel are there with their labels", async ({ page, request }) => {
@@ -59,6 +58,6 @@ test("the Today panel lists overdue and upcoming follow-ups", async ({ page, req
   await expect(upcoming.getByRole("listitem")).toHaveCount(d.follow_ups.upcoming.length);
   expect(d.follow_ups.overdue.length).toBeGreaterThan(0);
   await expect(overdue.getByRole("listitem").first()).toContainText(d.follow_ups.overdue[0].description);
-  await expect(overdue.getByRole("listitem").first()).toContainText("overdue");
+  await expect(overdue.getByRole("listitem").first()).toContainText(/\d+ days? overdue/);
   await expect(today.getByRole("region", { name: "Recent activity" }).getByRole("listitem")).toHaveCount(d.recent.length);
 });

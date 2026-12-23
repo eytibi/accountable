@@ -121,6 +121,13 @@ export function shownDate(iso: string) {
   return `${d} ${month} ${y}`;
 }
 
+/** Mon 21 Dec, as the dashboard shows coming follow-ups. */
+export function shownShortDay(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(y, m - 1, d).getDay()];
+  return `${weekday} ${shownDate(iso).split(" ").slice(0, 2).join(" ")}`;
+}
+
 export function money(n: number) {
   return `$${Math.round(n).toLocaleString("en-US")}`;
 }

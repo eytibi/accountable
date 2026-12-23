@@ -1,4 +1,3 @@
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { formatMonthLong } from "../../lib/dates";
 import { formatMoney, formatMoneyShort } from "../../lib/money";
 import type { Dashboard } from "./api";
@@ -46,22 +45,19 @@ export function KpiPanel({ kpis }: { kpis: Dashboard["kpis"] }) {
           ) : (
             <>
               <span className={change >= 0 ? "up" : "down"}>
-                {change >= 0 ? <ArrowUpRight size={12} aria-hidden /> : <ArrowDownRight size={12} aria-hidden />}
                 {change >= 0 ? "+" : ""}
                 {change}%
               </span>{" "}
               vs {lastMonth}
             </>
           )}
-          {", "}
-          {kpis.won_this_month_count} {kpis.won_this_month_count === 1 ? "deal" : "deals"}
         </div>
       </div>
       <div data-testid="kpi-winrate">
         <div className="l">Win rate</div>
         <div className="v">{kpis.win_rate === null ? "—" : `${kpis.win_rate}%`}</div>
         <div className="s">
-          Last 6 months: {kpis.win_rate_won} won, {kpis.win_rate_lost} lost
+          Last 6 months
         </div>
       </div>
     </section>
