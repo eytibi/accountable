@@ -60,7 +60,7 @@ export function DashboardPage() {
                     />
                   }
                 >
-                  <div role="img" aria-label="Line chart of revenue won per month for the last 6 months, then expected revenue for the next 3" data-testid="revenue-chart">
+                  <div role="img" aria-label="Line chart of revenue won per month for the last 6 months, then expected revenue for the rest of this month and the next 3" data-testid="revenue-chart">
                     <RevenueChart dashboard={d} />
                   </div>
                 </Panel>

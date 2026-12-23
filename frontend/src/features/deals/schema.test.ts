@@ -41,3 +41,9 @@ test("payload", () => {
     close_date: "2027-01-20",
   });
 });
+
+test("value up to the backend's cap", () => {
+  expect(errors({ value: "1000000000000" })).toEqual({});
+  expect(errors({ value: "$1,000,000,000,001" })).toEqual({ value: "Must be $1,000,000,000,000 or less" });
+  expect(errors({ value: "99999999999999999999999" })).toEqual({ value: "Must be $1,000,000,000,000 or less" });
+});

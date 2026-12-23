@@ -56,10 +56,24 @@ def test_monthly_series(figures):
 
 def test_forecast_leaves_out_late_deals(figures):
     assert figures["forecast"] == [
+        {"month": "2026-12", "expected_revenue": 800, "count": 1},
         {"month": "2027-01", "expected_revenue": 4_500, "count": 1},
         {"month": "2027-02", "expected_revenue": 14_000, "count": 1},
         {"month": "2027-03", "expected_revenue": 0, "count": 0},
     ]
+
+
+def test_forecast_this_month_runs_from_today(conn, make):
+    """Today is Fri 18 Dec 2026: due today counts, due yesterday is late, won deals don't."""
+    make.deal(stage="proposal", value=10_000, close_date=date(2026, 12, 18))  # today: 4,500
+    make.deal(stage="negotiation", value=1_000, close_date=date(2026, 12, 31))  # month end: 700
+    make.deal(stage="new", value=50_000, close_date=date(2026, 12, 17))  # late
+    make.deal(stage="won", value=9_000, close_date=date(2026, 12, 20))
+    make.deal(stage="qualified", value=2_000, close_date=date(2027, 1, 1))  # next month: 400
+    result = dashboard(conn)["forecast"]
+    assert [f["month"] for f in result] == ["2026-12", "2027-01", "2027-02", "2027-03"]
+    assert result[0] == {"month": "2026-12", "expected_revenue": 5_200, "count": 2}
+    assert result[1] == {"month": "2027-01", "expected_revenue": 400, "count": 1}
 
 
 def test_funnel_by_furthest_stage(figures):

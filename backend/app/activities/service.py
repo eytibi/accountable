@@ -1,6 +1,6 @@
 """Activities: create, edit, delete (refusing system types), timelines."""
 
-from datetime import date, datetime
+from datetime import date
 
 from sqlalchemy import Connection, delete, select
 
@@ -21,13 +21,6 @@ def _query():
         .outerjoin(contacts, contacts.c.id == activities.c.contact_id)
         .outerjoin(deals, deals.c.id == activities.c.deal_id)
     )
-
-
-def _local(value: datetime) -> datetime:
-    """Naive local time to the second; an aware time is converted first."""
-    if value.tzinfo is not None:
-        value = value.astimezone().replace(tzinfo=None)
-    return value.replace(microsecond=0)
 
 
 def follow_up_state(follow_up_date: date | None, done: bool, today: date | None = None) -> str | None:
@@ -108,7 +101,7 @@ def create_activity(conn: Connection, data: ActivityCreate) -> dict:
             contact_id=data.contact_id,
             deal_id=data.deal_id,
             description=data.description,
-            occurred_at=_local(data.occurred_at) if data.occurred_at else now,
+            occurred_at=data.occurred_at or now,
             follow_up_date=data.follow_up_date,
             done=data.done,
             created_at=now,
@@ -128,8 +121,6 @@ def update_activity(conn: Connection, activity_id: int, data: ActivityUpdate) ->
     for key in ("type", "occurred_at", "done"):
         if key in changes and changes[key] is None:
             raise FieldErrors({key: "Required"})
-    if "occurred_at" in changes:
-        changes["occurred_at"] = _local(changes["occurred_at"])
     if "contact_id" in changes or "deal_id" in changes:
         _check_links(
             conn,

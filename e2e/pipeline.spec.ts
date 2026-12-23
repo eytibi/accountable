@@ -15,7 +15,13 @@ async function cardNames(page: Page, columnName: string) {
   return column(page, columnName).getByTestId("deal-card").getByRole("link").allTextContents();
 }
 
+/** The summary band shows a dash until the deals have loaded; wait for a number. */
+async function waitForBoard(page: Page) {
+  await expect(page.getByTestId("board-count")).toHaveText(/^\d+$/);
+}
+
 async function figures(page: Page) {
+  await waitForBoard(page);
   const read = async (id: string) => dollars(await page.getByTestId(id).textContent());
   const col = async (name: string) => ({
     count: Number(await column(page, name).locator(".head .n").textContent()),
@@ -74,7 +80,7 @@ test("drag a card to the next column: totals change before the server answers, a
 
   // And after a refresh of the board it's still where it was dropped.
   await page.goto("/pipeline");
-  expect((await cardNames(page, "Negotiation"))[0]).toBe(deal.name);
+  await expect.poll(async () => (await cardNames(page, "Negotiation"))[0]).toBe(deal.name);
 });
 
 test("drag a card higher in its own column, and it stays there after a refresh", async ({ page, request }) => {
@@ -84,8 +90,7 @@ test("drag a card higher in its own column, and it stays there after a refresh",
   const b = await make.deal(request, { organization_id: org.id, stage: "new", name: uniqueName("Bravo") });
   const c = await make.deal(request, { organization_id: org.id, stage: "new", name: uniqueName("Charlie") });
   await page.goto("/pipeline");
-  const startOrder = await cardNames(page, "New");
-  expect(startOrder.slice(0, 3)).toEqual([c.name, b.name, a.name]);
+  await expect.poll(async () => (await cardNames(page, "New")).slice(0, 3)).toEqual([c.name, b.name, a.name]);
 
   await pointerDrag(page, card(page, a.name), card(page, b.name), "top");
   await expect.poll(async () => (await cardNames(page, "New")).slice(0, 3)).toEqual([c.name, a.name, b.name]);
@@ -123,6 +128,7 @@ test("a refused move puts the card back and says so", async ({ page, request, al
     route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ detail: "That deal was changed elsewhere" }) }),
   );
   await page.goto("/pipeline");
+  await expect(card(page, deal.name)).toBeVisible();
   const before = await figures(page);
   await pointerDrag(page, card(page, deal.name), column(page, "Negotiation").getByTestId("deal-card").first(), "top");
   await toast(page, "The move wasn't saved. That deal was changed elsewhere");
@@ -152,6 +158,7 @@ test("add a deal from a column's +, and it goes on top of that column", async ({
 
 test("late cards stand out with a label", async ({ page }) => {
   await page.goto("/pipeline");
+  await waitForBoard(page);
   const late = Number(await page.getByTestId("board-late").textContent());
   expect(late).toBeGreaterThan(0);
   const lateCards = page.locator(".card.late");

@@ -115,9 +115,18 @@ def update_deal(conn: Connection, deal_id: int, data: DealUpdate) -> dict:
     current = get_deal(conn, deal_id)
     changes = data.model_dump(exclude_unset=True)
 
-    if "organization_id" in changes or "main_contact_id" in changes:
-        org_id = changes.get("organization_id", current["organization"] and current["organization"]["id"])
-        contact_id = changes.get("main_contact_id", current["main_contact"] and current["main_contact"]["id"])
+    for key in ("stage", "value", "probability", "close_date"):
+        if key in changes and changes[key] is None:
+            raise FieldErrors({key: "Required"})
+
+    # Concern 6: the rule is checked only when a link is set. Sending the
+    # links unchanged (the edit form always does) keeps them as they are,
+    # even if the main contact has since moved to another organization.
+    current_org = current["organization"] and current["organization"]["id"]
+    current_contact = current["main_contact"] and current["main_contact"]["id"]
+    org_id = changes.get("organization_id", current_org)
+    contact_id = changes.get("main_contact_id", current_contact)
+    if org_id != current_org or contact_id != current_contact:
         _check_links(conn, org_id, contact_id)
 
     new_stage = changes.pop("stage", None)

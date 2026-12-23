@@ -69,3 +69,11 @@ def test_delete_impact(client):
     org = client.post("/api/organizations", json={"name": "Acme"}).json()
     client.post("/api/contacts", json={"first_name": "A", "last_name": "B", "organization_id": org["id"]})
     assert client.get(f"/api/organizations/{org['id']}/delete-impact").json() == {"name": "Acme", "contacts": 1, "deals": 0}
+
+
+def test_text_fields_refuse_other_types(client):
+    response = client.post("/api/organizations", json={"name": 5})
+    assert response.status_code == 422
+    assert response.json()["errors"] == {"name": "Enter text"}
+    assert client.post("/api/organizations", json={"name": "Acme", "industry": 7}).status_code == 422
+    assert client.post("/api/contacts", json={"first_name": ["x"], "last_name": "Lee"}).status_code == 422

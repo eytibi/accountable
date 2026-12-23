@@ -3,6 +3,7 @@ from fastapi import APIRouter, status
 from app.contacts import service
 from app.contacts.schemas import ContactCreate, ContactUpdate
 from app.core.db import transaction
+from app.core.validation import PathId
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
@@ -20,30 +21,30 @@ def create_contact(data: ContactCreate):
 
 
 @router.get("/{contact_id}")
-def get_contact(contact_id: int):
+def get_contact(contact_id: PathId):
     with transaction() as conn:
         return service.get_contact(conn, contact_id)
 
 
 @router.patch("/{contact_id}")
-def update_contact(contact_id: int, data: ContactUpdate):
+def update_contact(contact_id: PathId, data: ContactUpdate):
     with transaction() as conn:
         return service.update_contact(conn, contact_id, data)
 
 
 @router.get("/{contact_id}/timeline")
-def timeline(contact_id: int):
+def timeline(contact_id: PathId):
     with transaction() as conn:
         return service.timeline(conn, contact_id)
 
 
 @router.get("/{contact_id}/delete-impact")
-def delete_impact(contact_id: int):
+def delete_impact(contact_id: PathId):
     with transaction() as conn:
         return service.delete_impact(conn, contact_id)
 
 
 @router.delete("/{contact_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_contact(contact_id: int):
+def delete_contact(contact_id: PathId):
     with transaction() as conn:
         service.delete_contact(conn, contact_id)

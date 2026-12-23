@@ -97,7 +97,7 @@ Each requirement has an ID so that tests and `docs/STATUS.md` can refer to it.
   - Expected revenue.
   - Won this month: revenue and count, with the change from last month.
   - Win rate over the last 6 months: won ÷ (won + lost), by close date.
-- **R-DASH-2** A line chart of revenue won per month over the last 6 months including this one, by close date. The line carries on, dashed, through the next 3 months as expected revenue: value × probability of the open deals whose close date falls in each month. A "Today" marker separates the two. Late deals aren't on the line, because their close date has passed. They count in the Open pipeline tile.
+- **R-DASH-2** A line chart of revenue won per month over the last 6 months including this one, by close date. The line carries on, dashed, from this month through the next 3 months as expected revenue: value × probability of the open deals whose close date falls in each month. For this month, that's the open deals closing from today to the end of the month, added to the revenue already won, so the dashed line starts where this month is expected to finish. When nothing is left to close this month, the two lines meet. A "Today" marker separates the two. Late deals aren't on the line, because their close date has passed. They count in the Open pipeline tile.
 - **R-DASH-3** A bar chart of deals won and lost per month over the same 6 months: won above a centre line, lost below it, with the won count on each bar.
 - **R-DASH-4** The pipeline visual: a vertical funnel of value reaching each open stage and Won (concern 4). Beside each stage are its value, its percentage of New and its number of deals. The value at each stage today is on the Pipeline page.
 - **R-DASH-5** Follow-ups: activities with a follow-up date that aren't done, in two groups. "Overdue" lists those due before today, oldest first. "Next 7 days" lists those due from today through today + 7. Each one shows the description, the linked contact or deal, its due date and a "Mark done" checkbox. Checking it removes it from the list straight away.
@@ -180,7 +180,7 @@ accountable/
 - `seed`: `uv run python -m app.seed`
 
 `app` is importable from anywhere because uv installs `backend/app` as the project's own package (`uv_build` with `module-root = "backend"`), so uvicorn, pytest and `python -m` need no path settings.
-- `test`: `npm run test -w frontend && uv run pytest && playwright test`. Playwright's `webServer` starts both servers with the test database.
+- `test`: `node scripts/test-all.mjs`, which runs `test:frontend` (`npm run test -w frontend`), `test:backend` (`uv run pytest`) and `test:e2e` (`playwright test`) in turn. It runs every suite even when an earlier one fails, prints a pass or fail summary, and exits non-zero if any suite failed (R-RUN-5). Playwright's `webServer` starts both servers with the test database.
 
 ### 2.2 Data model (SQLite via SQLAlchemy Core)
 
@@ -296,7 +296,7 @@ Text tokens are checked for WCAG AA contrast (4.5:1) during the build and adjust
 
 - Three columns: the icon rail, the main area, and a white "Today" panel, 380px wide, on the right.
 - The main area starts with the serif greeting line, the "Dashboard" title and the "Add deal" button. Below them is one white panel split into 4 KPI figures (mono, 26px), each with a muted label and a short note, such as "+24% vs November" in Sea Green ink.
-- Next comes the full-width line chart (R-DASH-2). Revenue won is a solid Sea Green line with white dots. Expected revenue continues as a dashed Marigold line over a faint Marigold band for the coming months. A dashed Midnight "Today" line marks the current month, and the current and next month's figures are labelled.
+- Next comes the full-width line chart (R-DASH-2). Revenue won is a solid Sea Green line with white dots. Expected revenue continues as a dashed Marigold line, starting at this month's expected finish, over a faint Marigold band for the coming months. A dashed Midnight "Today" line marks the current month, and three figures are labelled: this month's revenue won, this month's expected finish (when it's higher than the revenue won), and next month's expected revenue. This month's tooltip shows the revenue won and, when there is any, the revenue still expected.
 - Last is a 2-column row: Deals won and lost (R-DASH-3) on the left, and the vertical funnel (R-DASH-4) on the right. The funnel narrows from New at the top to Won, one 50px band per stage in its stage color with the stage name inside. Each band's width at the top is the value that reached that stage, and the figures sit in a column to the right.
 - The Today panel has the date and "Today" title, then the Overdue follow-ups (tinted Raspberry, with a Raspberry count), the Next 7 days follow-ups (tinted with the page background), and Recent activity with round type icons.
 - Charts have tooltips with exact `$` figures, light horizontal grid lines only, and legends only where there is more than one series.

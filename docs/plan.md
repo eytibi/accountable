@@ -28,7 +28,7 @@ Scripts in the root `package.json`:
 | `dev:api` | `uv run uvicorn app.main:app --port 8000 --reload --reload-dir backend` |
 | `dev:web` | `npm run dev -w frontend` (Vite on 5173) |
 | `seed` | `uv run python -m app.seed` |
-| `test` | `npm run test:frontend && npm run test:backend && npm run test:e2e` |
+| `test` | `node scripts/test-all.mjs`: runs the three below in turn, all of them even when one fails, and exits non-zero if any failed |
 | `test:frontend` | `npm run test -w frontend`: `tsc --noEmit`, then `vitest run` |
 | `test:backend` | `uv run pytest` |
 | `test:e2e` | `playwright test` |
@@ -128,7 +128,7 @@ Each phase ends with `npm test` passing and a line in `docs/STATUS.md`. A phase'
 
 1. Each area's `schemas.py`, the rest of its `service.py`, and its `router.py`, for the API in spec 2.3, including `delete-impact`, `timeline` and `POST /deals/{id}/move`.
 2. The 422 shape by field. 409 for editing or deleting a system activity.
-3. `dashboard/service.py` and `GET /dashboard`: KPIs, the 6-month series, the 3-month forecast, the funnel, follow-ups and recent activity.
+3. `dashboard/service.py` and `GET /dashboard`: KPIs, the 6-month series, the forecast for the rest of this month and the next 3, the funnel, follow-ups and recent activity.
 
 **Delivers:** R-DATA-1, R-REC-3 (PATCH and move), R-DEL-1 to R-DEL-5 (`delete-impact` and the delete endpoints), R-TBL-4 (list counts and values), R-PAGE-1, R-PAGE-2, R-PAGE-4 (detail and timeline data), R-PIPE-3 (`move`), R-DASH-1 to R-DASH-6 (figures).
 
@@ -237,7 +237,7 @@ All run against a temporary SQLite file with "today" fixed at Fri 18 Dec 2026. T
 | `test_contacts.py` | The same CRUD. First and last name required. Bad email refused with a 422 on that field. Organization optional. Status defaults to lead. Detail includes the organization and their deals. | R-REC table, R-PAGE-2 |
 | `test_deals.py` | The same CRUD. Organization required when adding but not when editing. Value a whole number ≥ 0. Probability 0 to 100. A main contact from another organization is refused. A PATCH that changes the stage applies the stage rules. `move` changes stage and position together and returns the side effects. A move to an unknown stage is refused. | R-REC table, R-REC-3, R-PIPE-3 |
 | `test_activities.py` | Create with a contact, a deal or both; neither is refused. System types can't be created, edited or deleted (409). Follow-up and done can be set. Timelines list newest first, and an activity linked to both shows in both. | R-REC table, R-DEL-5, R-PAGE-4, R-PAGE-5 |
-| `test_dashboard.py` | Against a small hand-built fixture: open pipeline value and count, expected revenue, won this month with the change from last month, 6-month win rate, revenue won per month, the 3-month forecast without late deals, won and lost counts per month, the funnel by furthest stage, follow-ups split at yesterday, today and today + 7, done ones left out, and the 10 most recent activities. | R-DASH-1 to R-DASH-6 |
+| `test_dashboard.py` | Against a small hand-built fixture: open pipeline value and count, expected revenue, won this month with the change from last month, 6-month win rate, revenue won per month, the forecast for the rest of this month (from today) and the next 3 months, without late deals, won and lost counts per month, the funnel by furthest stage, follow-ups split at yesterday, today and today + 7, done ones left out, and the 10 most recent activities. | R-DASH-1 to R-DASH-6 |
 | `test_seed.py` | About 15, 40, 30 and 60 records. Every stage present, 3 late deals, about 12 won and 5 lost, won revenue in each of the last 6 months, every won deal's main contact a customer, `furthest_stage` matching the stage-change history, overdue and upcoming follow-ups present. The same output twice for the same date. Run for several dates, including a 1st and a 31st. | R-RUN-4, spec 2.6 |
 | `test_timestamps.py` | For each of the four record types: create sets `created_at` and `updated_at`, an update changes `updated_at` and leaves `created_at` alone. The clock is moved forward between the two through `core/clock.py`. | R-REC-1 |
 | `test_startup.py` | A missing or empty database is created and seeded. A database with data isn't touched. Data written through one engine is there through a new one, which stands in for a restart. The seed works while another connection is open. Foreign keys are on. | R-RUN-3, R-RUN-4, R-DATA-1 |

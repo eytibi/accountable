@@ -76,3 +76,44 @@ test("errors show under their fields", async () => {
   expect(screen.getByText("Enter a close date")).toBeInTheDocument();
   expect(screen.getByLabelText("Name")).toHaveAttribute("aria-invalid", "true");
 });
+
+test("editing a deal whose main contact has moved keeps and shows that contact (concern 6)", async () => {
+  const user = userEvent.setup();
+  const sent: unknown[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === "PATCH") {
+        sent.push(JSON.parse(String(init.body)));
+        return new Response(JSON.stringify({}), { status: 200 });
+      }
+      const body = url.endsWith("/organizations") ? organizations : url.endsWith("/contacts") ? contacts : {};
+      return new Response(JSON.stringify(body), { status: 200 });
+    }),
+  );
+  // Gus has moved to Globex, but is still the main contact of an Acme deal.
+  const deal = {
+    id: 5, name: "Renewal", organization: { id: 1, name: "Acme" }, main_contact: { id: 20, name: "Gus Globex" },
+    stage: "proposal", value: 1000, probability: 45, expected_revenue: 450, close_date: "2027-01-20",
+    late: false, open: true, furthest_stage: "proposal", position: 0, created_at: "", updated_at: "",
+  } as const;
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <ToastProvider>
+        <DealForm open onOpenChange={() => {}} deal={deal} />
+      </ToastProvider>
+    </QueryClientProvider>,
+  );
+  const contact = screen.getByLabelText(/Main contact/);
+  await waitFor(() => expect(contact).toHaveValue("20"));
+  expect(screen.getByRole("option", { name: /Gus Globex/ })).toBeInTheDocument();
+  // Ada is at Acme and still listed; Gus is listed only because he's the current main contact.
+  expect(screen.getByRole("option", { name: "Ada Acme" })).toBeInTheDocument();
+
+  await user.clear(screen.getByLabelText("Name"));
+  await user.type(screen.getByLabelText("Name"), "Renewal 2");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).toMatchObject({ name: "Renewal 2", organization_id: 1, main_contact_id: 20 });
+});

@@ -47,10 +47,19 @@ export function DealForm({
 
   const allContacts = contacts.data ?? [];
   // The main contact must be someone at the deal's organization; with no organization, anyone (concern 6).
+  // A main contact who has since left the organization stays linked (concern 6), so keep them
+  // listed while the organization is unchanged, saying where they are now.
   const choices = useMemo(() => {
-    const list = organizationId ? allContacts.filter((c) => String(c.organization?.id ?? "") === organizationId) : allContacts;
-    return [...list].sort((a, b) => a.name.localeCompare(b.name));
-  }, [allContacts, organizationId]);
+    const atOrg = (c: (typeof allContacts)[number]) => String(c.organization?.id ?? "") === organizationId;
+    const list = organizationId ? allContacts.filter(atOrg) : allContacts;
+    const sameOrg = organizationId === String(deal?.organization?.id ?? "");
+    const stale = sameOrg && deal?.main_contact ? allContacts.find((c) => c.id === deal.main_contact!.id && !atOrg(c)) : undefined;
+    const options = [...list, ...(organizationId && stale ? [stale] : [])].map((c) => ({
+      id: c.id,
+      label: c === stale ? `${c.name} (now ${c.organization ? `at ${c.organization.name}` : "with no organization"})` : c.name,
+    }));
+    return options.sort((a, b) => a.label.localeCompare(b.label));
+  }, [allContacts, organizationId, deal]);
 
   const stageField = register("stage", {
     onChange: (e) => {
@@ -111,7 +120,7 @@ export function DealForm({
           <option value="">No main contact</option>
           {choices.map((c) => (
             <option key={c.id} value={String(c.id)}>
-              {c.name}
+              {c.label}
             </option>
           ))}
         </select>

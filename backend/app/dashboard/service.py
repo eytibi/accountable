@@ -85,15 +85,18 @@ def monthly(rows: list, today: date) -> list[dict]:
 
 
 def forecast(rows: list, today: date) -> list[dict]:
-    """The next 3 months: value × probability of open deals closing in each.
+    """The rest of this month, then the next 3: value × probability of the open deals closing in each.
 
-    Late deals aren't here, since their close date has passed (R-DASH-2).
+    This month counts the open deals closing from today to its end; the chart
+    adds them to the revenue already won, so its dashed line starts where this
+    month is expected to finish. Late deals aren't here, since their close date
+    has passed (R-DASH-2).
     """
     this_month = month_start(today)
     result = []
-    for i in range(1, FORECAST_MONTHS + 1):
-        start = add_months(this_month, i)
-        end = add_months(start, 1)
+    for i in range(0, FORECAST_MONTHS + 1):
+        start = today if i == 0 else add_months(this_month, i)
+        end = add_months(this_month, i + 1)
         due = [d for d in rows if stages.is_open(d.stage) and start <= d.close_date < end]
         result.append(
             {

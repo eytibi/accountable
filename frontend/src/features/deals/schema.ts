@@ -10,13 +10,19 @@ export function parseWhole(value: string): number | null {
   return /^\d+$/.test(cleaned) ? Number(cleaned) : null;
 }
 
+/** The backend's cap (`MAX_VALUE` in `deals/schemas.py`): $1 trillion. */
+export const MAX_VALUE = 1_000_000_000_000;
+
 export function dealSchema(mode: "add" | "edit") {
   return z.object({
     name: z.string().trim().min(1, "Enter a name"),
     organization_id: mode === "add" ? z.string().min(1, "Choose an organization") : z.string(),
     main_contact_id: z.string(),
     stage: z.enum(STAGE_KEYS as [StageKey, ...StageKey[]], "Choose a stage"),
-    value: z.string().refine((v) => parseWhole(v) !== null, "Enter a whole number of dollars, such as 48500"),
+    value: z
+      .string()
+      .refine((v) => parseWhole(v) !== null, "Enter a whole number of dollars, such as 48500")
+      .refine((v) => (parseWhole(v) ?? 0) <= MAX_VALUE, "Must be $1,000,000,000,000 or less"),
     probability: z.string().refine((v) => {
       const n = parseWhole(v);
       return n !== null && n <= 100;

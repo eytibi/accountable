@@ -2,7 +2,7 @@ The MVP is built: every phase of `docs/plan.md` is done and `npm test` passes.
 
 ## How to run
 
-Needs Node 22 or later, and [uv](https://docs.astral.sh/uv/) (which fetches Python 3.12 itself).
+Needs Node 24 or later, and [uv](https://docs.astral.sh/uv/) (which fetches Python 3.12 itself).
 
 ```
 npm install
@@ -35,3 +35,38 @@ The first start creates `data/accountable.db` and fills it with sample data. Cha
 - 2026-12-22: Manual pass (SC8) through the Playwright MCP and screenshots at 1440, 1280 and 1024 px: the dashboard, pipeline, the three tables, each record page, the side panel forms with validation, and the delete dialogs, compared with the spec and the two mockups. No console errors or warnings on any page. Fixed what it found: the pipeline's summary band showed 0 and $0 while loading (now a dash), and the "Today" label on the revenue chart overlapped the current month's value (now at the foot of the marker). Noted, not changed: a keyboard move needs a moment between keys, because dnd-kit starts listening for arrow keys on the tick after pick-up; at a person's pace it works. The sample data puts little expected revenue in January, so the forecast line dips there; that's the data, not the chart.
 - 2026-12-23: `npm test` now runs `scripts/test-all.mjs`, which runs all three suites (frontend unit, backend, end-to-end) even when one fails, prints a pass/fail summary and exits non-zero if any suite failed. Checked with a deliberately failing Vitest test: exit code 1, and the backend and end-to-end suites still ran. The command is in `AGENTS.md`. Fixed three flaky end-to-end checks that counted rows before the data had loaded (`keyboard.spec.ts`, `shell.spec.ts`), and gave the keyboard test a unique organization name so repeated runs don't collide. The end-to-end suite passed 3 times in a row (81 of 81).
 - 2026-12-23: Compared the running app with `docs/mockups/dashboard.png` and `pipeline.png` at 1440 × 900 through the Playwright MCP, and fixed what differed. The revenue chart is taller (290px) with 12px axis text, "Today" sits at the top of its marker and this month's figure up and to the left of its point. The won and lost chart is taller with 13px month labels and fully rounded bars. Follow-ups say "9 days" when overdue (with "overdue" for screen readers) and "Today" or "Mon 21 Dec" when coming up (`followUpDue` in `lib/dates.ts`). The KPI notes are as short as the mockup's ("+24% vs November", "Last 6 months"). Late pipeline cards show the Late tag in place of the probability. `npm test` passes.
+
+## Review issues (all fixed)
+
+Found by the review of the `mvp` branch against `main` (`docs/REVIEW.md`), 2026-12-23:
+
+1. **Important.** Editing a deal in the form fails once its main contact has moved to another organization. The form always sends `organization_id` and `main_contact_id`, and `PATCH /api/deals/{id}` re-checks that the main contact belongs to the organization whenever they're sent, so any edit is refused with a 422. Spec concern 6 says the link stays as it is.
+2. `PATCH /api/deals/{id}` with `null` for `value`, `probability`, `close_date` or `stage` returns a 500, because the null reaches a NOT NULL column, instead of a 422 on that field.
+3. A non-text value for a text field, such as `{"name": 5}`, returns a 500 instead of a 422, because the shared text checks call `.strip()` before Pydantic checks the type.
+4. "How to run" said Node 22 or later; the spec, the plan and `docs/TECH_STACK.md` say 24 or later.
+5. Found by the wider tests below: an integer beyond SQLite's 64 bits, such as an id or a deal value of 10^30, in a request body or an id in the URL, returned a 500.
+6. Found by the wider tests below: an activity's `occurred_at` with an extreme time-zone offset, such as `9999-12-31T23:59:59-14:00`, returned a 500 when converted to local time.
+7. Found by the wider tests below: the deal edit form showed "No main contact" for a deal whose main contact had left its organization, while still keeping that contact. It's the screen side of issue 1.
+
+Fixed 2026-12-23: (1) `PATCH /api/deals/{id}` checks the main contact against the organization only when either link actually changes; (2) it refuses `null` for `stage`, `value`, `probability` and `close_date` with a 422 "Required" on that field; (3) the shared text checks refuse a non-text value with a 422 "Enter text"; (4) "How to run" says Node 24 or later. New tests in `test_deals.py` and `test_organizations.py`. `npm test`: 90 Vitest, 131 pytest and 27 Playwright tests pass.
+
+Fixed 2026-12-23, with wider tests: (5) ids in bodies must be within SQLite's range or are refused as "That record doesn't exist", ids in the URL must be from 1 to 2^63 − 1, and deal values are capped at $1,000,000,000,000 (in the form too), so totals over many deals stay in range; (6) the offset is converted in the activity schema, and an overflow is a 422 "Enter a date and time"; (7) the picker keeps listing the deal's main contact while the organization is unchanged, as "Ana Lee (now at Globex)". New tests: `test_api_robustness.py` sends odd values (null, wrong types, huge numbers, extreme dates, long text) to every field of every create and update endpoint and odd ids to every record URL, and checks there's never a 500 and that clearing a required field by `null` is refused with nothing saved. `test_deals.py` covers each way a main contact can stop belonging (moved, left, organization deleted) with the edit form's full payload, a stage change in that state, and that changing a link still checks the rule; also the value cap and its sums. `DealForm.test.tsx` and `schema.test.ts` cover the picker and the cap. `npm test`: 92 Vitest, 212 pytest and 27 Playwright tests pass.
+
+## After the second review, 2026-12-23
+
+- The revenue chart's forecast now includes the rest of this month (R-DASH-2, spec updated). `GET /api/dashboard` returns 4 forecast entries: this month, with the open deals closing from today to its end, then the next 3 months. The chart's dashed line starts at this month's expected finish, which is the revenue won so far plus those open deals, and this month's tooltip shows both figures. New tests: `test_forecast_this_month_runs_from_today` in `test_dashboard.py`, and `RevenueChart.test.ts`.
+- The spec (2.1) and plan (1.1) now describe `npm test` as it is: `node scripts/test-all.mjs`, which runs every suite even when one fails.
+- `npm test`: 94 Vitest, 213 pytest and 27 Playwright tests pass.
+
+## Third review, 2026-12-23
+
+Fixed the three spec findings of the third review of `mvp` against `main` (`docs/REVIEW.md`):
+
+4. This month's tooltip shows the revenue still expected only when there is any. Spec 2.4 now says so; the code already did.
+5. Phase 2 in `docs/plan.md` still said "the 3-month forecast"; it now says the rest of this month and the next 3.
+6. The revenue chart now labels this month's expected finish as well, in Marigold to the right of the "Today" marker, when it's higher than the revenue won. When the point is near the top of the chart, the label sits under "Today" so the two don't touch. Spec 2.4 lists the three labelled figures. `labelPlace` in `RevenueChart.tsx` decides which points get a label, and `RevenueChart.test.ts` checks it, with and without revenue still expected this month. Checked by eye at 1440 px against seeded data ($101,000 won, $102,350 expected finish): every label is readable and none overlaps another.
+
+`npm test`: 96 Vitest, 213 pytest and 27 Playwright tests pass.
+
+- 2026-12-23: The Playwright MCP in `.mcp.json` is pinned to `@playwright/mcp@0.0.88`, the version in use, not `@latest`, so a new release isn't picked up unchecked.
+- 2026-12-23: Fixed flaky checks in `e2e/pipeline.spec.ts` that read the board before the deals had loaded, while the summary band still showed a dash (read as 0 or NaN): the totals before a refused move, the late count, and the card order after a reload and at the start of the in-column drag. `figures()` now waits for the band to show a number, and the order checks retry. The spec passed 240 of 240 runs (40 repeats). `npm test` passes.
