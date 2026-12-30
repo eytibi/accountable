@@ -119,3 +119,20 @@ test("the toggle works from the keyboard", async ({ page }) => {
   await expect(toDark(page)).toBeFocused();
   await expectColors(page, LIGHT);
 });
+
+test("with browser storage blocked, the toggle still switches both ways", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Access is denied", "SecurityError");
+      },
+    }),
+  );
+  await page.goto("/deals");
+  await expectColors(page, LIGHT);
+  await toDark(page).click();
+  await expectColors(page, DARK);
+  await toLight(page).click();
+  await expectColors(page, LIGHT);
+  await expect(toDark(page)).toBeVisible();
+});

@@ -7,7 +7,11 @@
     <title>Accountable</title>
     <script>
       // Sets the saved color mode before anything is drawn. The key is STORAGE_KEY in src/app/colorMode.ts.
-      if (localStorage.getItem("accountable-color-mode") === "dark") document.documentElement.dataset.theme = "dark";
+      try {
+        if (localStorage.getItem("accountable-color-mode") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {
+        // The browser blocks storage: stay in light mode.
+      }
     </script>
     <!-- Linked here, not imported in main.tsx, so that the first paint already has the right colors. -->
     <link rel="stylesheet" href="/src/styles/global.css" />

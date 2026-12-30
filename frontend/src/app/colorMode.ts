@@ -15,8 +15,12 @@ export function useColorMode() {
 
   function switchTo(next: ColorMode) {
     document.documentElement.dataset.theme = next;
-    localStorage.setItem(STORAGE_KEY, next);
     setMode(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // The browser blocks storage: the mode still switches, but isn't remembered.
+    }
   }
 
   return { mode, switchTo };
