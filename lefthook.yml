@@ -1,0 +1,32 @@
+# The git hooks. Tests are left out so that committing stays quick: `npm run check` runs them.
+output: [summary, failure]
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: "frontend/**"
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: "backend/**.py"
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+    - name: check
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: npm run check:eslint
+          - name: ruff
+            run: npm run check:ruff
+          - name: tsc
+            run: npm run check:tsc
+          - name: ty
+            run: npm run check:ty
+          - name: gitleaks
+            run: gitleaks git --staged --redact --verbose --no-banner

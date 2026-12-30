@@ -31,5 +31,6 @@ The checks use:
 1. Prettier and ESLint for the frontend, with the recommended TypeScript, React Hooks and accessibility rules
 2. ruff for the backend's formatting and lint, and ty for its types
 3. gitleaks for secrets, which is installed separately (`brew install gitleaks`, or see its releases)
+4. lefthook for the git pre-commit hook, which `npm install` sets up. npm only trusts the install scripts it's told to, so `allowScripts` in `package.json` names lefthook's version: after upgrading it, run `npm install-scripts approve lefthook`
 
 The frontend is compiled by TypeScript 7. typescript-eslint doesn't support it yet, so the root `package.json` gives ESLint TypeScript 6, through Microsoft's `@typescript/typescript6`. Drop that once typescript-eslint supports TypeScript 7. In the same way, an npm override lets `eslint-plugin-jsx-a11y` run with ESLint 10, which works but isn't in its declared versions yet.

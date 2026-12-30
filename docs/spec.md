@@ -173,6 +173,8 @@ accountable/
 │       └── styles/       tokens.css, global.css, fonts.ts
 ├── e2e/                  Playwright Test specs and fixtures
 ├── eslint.config.mjs     frontend lint rules
+├── lefthook.yml          the git pre-commit hook: format, lint, types and secrets
+├── .claude/hooks/        Claude Code's hooks: check at the end of a turn, protect .env
 ├── scripts/              test-all.mjs, run by `npm test`; check.mjs, run by `npm run check`
 └── data/                 accountable.db (git-ignored)
 ```
