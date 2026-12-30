@@ -32,6 +32,8 @@ Run `npm run check` from the repo root before calling work done. It runs every c
 
 While you work, `npm run check:quick` runs the same checks without the end-to-end tests, and `npm run format` fixes the formatting.
 
+When code relies on something that can fail or be refused, such as browser storage, a request or odd input, handle the failure and add a test for it.
+
 Fix failures until `npm run check` passes. Fix the code: don't weaken a rule, lower a threshold, or skip or suppress a check. If a rule doesn't suit this project, ask first.
 
 Three hooks back this up. Don't bypass them (for example with `git commit --no-verify`):
