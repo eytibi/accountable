@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan says how the MVP gets built, in what order, what could go wrong, and how we prove it works. `docs/intent.md` says why, `docs/spec.md` says what, and `docs/mockups/dashboard.html` and `pipeline.html` show how the two main screens look. Requirement IDs such as R-PIPE-3 refer to the spec, and SC1 to SC8 refer to the intent's success criteria. Each phase lists the IDs it delivers, and section 5 maps every spec ID to its phases and its proof.
+This plan says how the MVP gets built, in what order, what could go wrong, and how we prove it works. `intent.md`, beside this file, says why, `docs/spec.md` says what, and `docs/mockups/dashboard.html` and `pipeline.html` show how the two main screens look. Requirement IDs such as R-PIPE-3 refer to the spec, and SC1 to SC8 refer to the intent's success criteria. Each phase lists the IDs it delivers, and section 5 maps every spec ID to its phases and its proof.
 
 Written 2026-12-22. Nothing is built yet: the repo holds only docs, the brand skill and course files.
 

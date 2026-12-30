@@ -1,4 +1,4 @@
-The MVP is built: every phase of `docs/plan.md` is done and `npm test` passes.
+The MVP is built: every phase of `docs/changes/mvp/plan.md` is done and `npm test` passes.
 
 ## How to run
 
@@ -70,3 +70,4 @@ Fixed the three spec findings of the third review of `mvp` against `main` (`docs
 
 - 2026-12-23: The Playwright MCP in `.mcp.json` is pinned to `@playwright/mcp@0.0.88`, the version in use, not `@latest`, so a new release isn't picked up unchecked.
 - 2026-12-23: Fixed flaky checks in `e2e/pipeline.spec.ts` that read the board before the deals had loaded, while the summary band still showed a dash (read as 0 or NaN): the totals before a refused move, the late count, and the card order after a reload and at the start of the in-column drag. `figures()` now waits for the band to show a number, and the order checks retry. The spec passed 240 of 240 runs (40 repeats). `npm test` passes.
+- 2026-12-30: Reorganized the docs for future changes. The MVP's intent and plan moved to `docs/changes/mvp/` (entries above use their old paths), and each later change gets its own folder there. `docs/spec.md` now describes the whole product as it stands, checked against the code, and is the authority. Its requirement IDs, section numbers and concern numbers are unchanged; R-GEN-7 (loading, error and not-found screens) is new. No code changed.
