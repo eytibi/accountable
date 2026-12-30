@@ -49,7 +49,8 @@ def records(client):
         },
     ).json()
     activity = client.post(
-        "/api/activities", json={"type": "note", "contact_id": contact["id"], "deal_id": deal["id"], "description": "Hi"}
+        "/api/activities",
+        json={"type": "note", "contact_id": contact["id"], "deal_id": deal["id"], "description": "Hi"},
     ).json()
     return {"org": org["id"], "contact": contact["id"], "deal": deal["id"], "activity": activity["id"]}
 
@@ -57,40 +58,57 @@ def records(client):
 # (method, path, a valid body to start from, the fields to try)
 ENDPOINTS = {
     "create organization": (
-        "POST", "/api/organizations", lambda r: {"name": "Globex"},
+        "POST",
+        "/api/organizations",
+        lambda r: {"name": "Globex"},
         ["name", "website", "industry", "notes"],
     ),
     "update organization": (
-        "PATCH", "/api/organizations/{org}", lambda r: {},
+        "PATCH",
+        "/api/organizations/{org}",
+        lambda r: {},
         ["name", "website", "industry", "notes"],
     ),
     "create contact": (
-        "POST", "/api/contacts", lambda r: {"first_name": "Bo", "last_name": "Ng"},
+        "POST",
+        "/api/contacts",
+        lambda r: {"first_name": "Bo", "last_name": "Ng"},
         ["first_name", "last_name", "email", "phone", "job_title", "organization_id", "status"],
     ),
     "update contact": (
-        "PATCH", "/api/contacts/{contact}", lambda r: {},
+        "PATCH",
+        "/api/contacts/{contact}",
+        lambda r: {},
         ["first_name", "last_name", "email", "phone", "job_title", "organization_id", "status"],
     ),
     "create deal": (
-        "POST", "/api/deals",
+        "POST",
+        "/api/deals",
         lambda r: {"name": "New", "organization_id": r["org"], "stage": "new", "value": 1, "close_date": "2027-01-01"},
         ["name", "organization_id", "main_contact_id", "stage", "value", "probability", "close_date"],
     ),
     "update deal": (
-        "PATCH", "/api/deals/{deal}", lambda r: {},
+        "PATCH",
+        "/api/deals/{deal}",
+        lambda r: {},
         ["name", "organization_id", "main_contact_id", "stage", "value", "probability", "close_date"],
     ),
     "move deal": (
-        "POST", "/api/deals/{deal}/move", lambda r: {"stage": "negotiation"},
+        "POST",
+        "/api/deals/{deal}/move",
+        lambda r: {"stage": "negotiation"},
         ["stage", "after_id", "before_id"],
     ),
     "create activity": (
-        "POST", "/api/activities", lambda r: {"type": "call", "contact_id": r["contact"], "description": "Call"},
+        "POST",
+        "/api/activities",
+        lambda r: {"type": "call", "contact_id": r["contact"], "description": "Call"},
         ["type", "contact_id", "deal_id", "description", "occurred_at", "follow_up_date", "done"],
     ),
     "update activity": (
-        "PATCH", "/api/activities/{activity}", lambda r: {},
+        "PATCH",
+        "/api/activities/{activity}",
+        lambda r: {},
         ["type", "contact_id", "deal_id", "description", "occurred_at", "follow_up_date", "done"],
     ),
 }

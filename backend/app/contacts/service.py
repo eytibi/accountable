@@ -2,10 +2,11 @@
 
 from sqlalchemy import Connection, and_, delete, func, select
 
+from app.contacts.schemas import ContactCreate, ContactUpdate
 from app.core import clock
+from app.core.db import insert_row
 from app.core.errors import FieldErrors, NotFound
 from app.core.tables import activities, contacts, deals, organizations
-from app.contacts.schemas import ContactCreate, ContactUpdate
 from app.deals import service as deal_service
 
 
@@ -26,9 +27,7 @@ def _serialize(row) -> dict:
         "job_title": row.job_title,
         "status": row.status,
         "organization": (
-            {"id": row.organization_id, "name": row.organization_name}
-            if row.organization_id is not None
-            else None
+            {"id": row.organization_id, "name": row.organization_name} if row.organization_id is not None else None
         ),
         "created_at": row.created_at,
         "updated_at": row.updated_at,
@@ -65,8 +64,8 @@ def _check_organization(conn: Connection, organization_id: int | None) -> None:
 def create_contact(conn: Connection, data: ContactCreate) -> dict:
     _check_organization(conn, data.organization_id)
     now = clock.now()
-    result = conn.execute(contacts.insert().values(**data.model_dump(), created_at=now, updated_at=now))
-    return _get(conn, result.inserted_primary_key[0])
+    new_id = insert_row(conn, contacts, **data.model_dump(), created_at=now, updated_at=now)
+    return _get(conn, new_id)
 
 
 def update_contact(conn: Connection, contact_id: int, data: ContactUpdate) -> dict:
@@ -109,9 +108,7 @@ def delete_contact(conn: Connection, contact_id: int) -> None:
     """R-DEL-3: deals keep going with no main contact; contact-only activities go."""
     _get(conn, contact_id)
     now = clock.now()
-    conn.execute(
-        delete(activities).where(and_(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None)))
-    )
+    conn.execute(delete(activities).where(and_(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None))))
     conn.execute(
         activities.update().where(activities.c.contact_id == contact_id).values(contact_id=None, updated_at=now)
     )

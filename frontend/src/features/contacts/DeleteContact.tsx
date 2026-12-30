@@ -4,7 +4,15 @@ import { useToast } from "../../components/Toast";
 import { useContactDeleteImpact, useDeleteContact } from "./api";
 
 /** The delete dialog for a contact, with its counts (R-DEL-1, R-DEL-3). */
-export function DeleteContact({ target, onClose, onDeleted }: { target: Ref | null; onClose: () => void; onDeleted?: () => void }) {
+export function DeleteContact({
+  target,
+  onClose,
+  onDeleted,
+}: {
+  target: Ref | null;
+  onClose: () => void;
+  onDeleted?: () => void;
+}) {
   const remove = useDeleteContact();
   const toast = useToast();
   // Stop asking for the counts once Delete is pressed: the record is about to go.

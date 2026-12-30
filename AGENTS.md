@@ -17,12 +17,18 @@ Only read the current change's folder, the one named after the current git branc
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Tests
+## Checks and tests
 
-Run `npm test` from the repo root before calling work done. It runs every suite, even when an earlier one fails, and exits non-zero if any fails:
+Run `npm run check` from the repo root before calling work done. It runs every check, even when an earlier one fails, and exits non-zero if any fails:
 
-- `npm run test:frontend`: TypeScript check and Vitest unit tests (`frontend/src/**/*.test.ts(x)`)
-- `npm run test:backend`: pytest (`backend/tests/`)
-- `npm run test:e2e`: Playwright (`e2e/`), with its own servers on ports 8001 and 5174 and its own database, `data/e2e.db`
+- Prettier and ESLint on `frontend/`, and ruff format and ruff check on `backend/`, with a maximum cyclomatic complexity of 15 per function
+- tsc on `frontend/`, and ty on `backend/`
+- gitleaks on the git history and the files, allowing only the git-ignored `.env`
+- `npm test`, which runs every suite:
+  - `npm run test:frontend`: TypeScript check and Vitest unit tests (`frontend/src/**/*.test.ts(x)`), with at least 80% coverage
+  - `npm run test:backend`: pytest (`backend/tests/`), with at least 80% coverage
+  - `npm run test:e2e`: Playwright (`e2e/`), with its own servers on ports 8001 and 5174 and its own database, `data/e2e.db`
 
-Fix failures until `npm test` passes.
+While you work, `npm run check:quick` runs the same checks without the end-to-end tests, and `npm run format` fixes the formatting.
+
+Fix failures until `npm run check` passes. Fix the code: don't weaken a rule, lower a threshold, or skip or suppress a check. If a rule doesn't suit this project, ask first.

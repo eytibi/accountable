@@ -79,5 +79,8 @@ export function useSaveContact() {
 
 export function useDeleteContact() {
   const refresh = useRefreshAfterDelete();
-  return useMutation({ mutationFn: (id: number) => del(`/contacts/${id}`), onSuccess: (_data, id) => refresh(contactKeys.detail(id)) });
+  return useMutation({
+    mutationFn: (id: number) => del(`/contacts/${id}`),
+    onSuccess: (_data, id) => refresh(contactKeys.detail(id)),
+  });
 }

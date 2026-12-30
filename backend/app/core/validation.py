@@ -14,15 +14,14 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 DOMAIN_RE = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(/\S*)?$", re.IGNORECASE)
 
 
-def clean_text(value: str | None) -> str | None:
+def clean_text(value: object) -> str | None:
     """Trim; an empty string means no value."""
     if value is None:
         return None
-    if not isinstance(value, str):
-        # These checks run before Pydantic's own type check.
-        raise ValueError("Enter text")
-    value = value.strip()
-    return value or None
+    if isinstance(value, str):
+        return value.strip() or None
+    # These checks run before Pydantic's own type check, and only a ValueError becomes a 422.
+    raise ValueError("Enter text")
 
 
 def required_text(value: str | None) -> str:

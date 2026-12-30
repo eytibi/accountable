@@ -26,7 +26,10 @@ describe("api", () => {
   });
 
   test("a 422 becomes errors by field", async () => {
-    respond(422, { detail: "Check the highlighted fields", errors: { email: "Enter a valid email address", name: "Required" } });
+    respond(422, {
+      detail: "Check the highlighted fields",
+      errors: { email: "Enter a valid email address", name: "Required" },
+    });
     const error = (await api("/contacts", { method: "POST", body: {} }).catch((e) => e)) as ApiError;
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(422);
@@ -44,7 +47,10 @@ describe("api", () => {
   });
 
   test("a network error becomes a message for the toast", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))),
+    );
     const error = (await api("/deals/1/move", { method: "POST", body: {} }).catch((e) => e)) as ApiError;
     expect(error.status).toBe(0);
     expect(errorMessage(error)).toBe(NETWORK_MESSAGE);

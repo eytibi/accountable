@@ -88,7 +88,10 @@ export function useSaveDeal() {
 
 export function useDeleteDeal() {
   const refresh = useRefreshAfterDelete();
-  return useMutation({ mutationFn: (id: number) => del(`/deals/${id}`), onSuccess: (_data, id) => refresh(dealKeys.detail(id)) });
+  return useMutation({
+    mutationFn: (id: number) => del(`/deals/${id}`),
+    onSuccess: (_data, id) => refresh(dealKeys.detail(id)),
+  });
 }
 
 export function moveDeal(id: number, data: MoveInput) {

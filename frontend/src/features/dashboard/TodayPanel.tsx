@@ -7,8 +7,18 @@ import { useMarkDone, type Dashboard } from "./api";
 
 function Linked({ activity }: { activity: Activity }) {
   const parts = [];
-  if (activity.deal) parts.push(<Link key="d" to={`/deals/${activity.deal.id}`}>{activity.deal.name}</Link>);
-  if (activity.contact) parts.push(<Link key="c" to={`/contacts/${activity.contact.id}`}>{activity.contact.name}</Link>);
+  if (activity.deal)
+    parts.push(
+      <Link key="d" to={`/deals/${activity.deal.id}`}>
+        {activity.deal.name}
+      </Link>,
+    );
+  if (activity.contact)
+    parts.push(
+      <Link key="c" to={`/contacts/${activity.contact.id}`}>
+        {activity.contact.name}
+      </Link>,
+    );
   return <span className="linked">{parts.flatMap((p, i) => (i ? [<span key={`s${i}`}>, </span>, p] : [p]))}</span>;
 }
 
@@ -54,7 +64,10 @@ export function TodayPanel({ dashboard }: { dashboard: Dashboard }) {
       </div>
       <section className="group" aria-labelledby="overdue-title">
         <h3 id="overdue-title">
-          Overdue <b className="count over" aria-label={`${overdue.length} overdue`}>{overdue.length}</b>
+          Overdue{" "}
+          <b className="count over" aria-label={`${overdue.length} overdue`}>
+            {overdue.length}
+          </b>
         </h3>
         {overdue.length ? (
           <ul>
@@ -68,7 +81,10 @@ export function TodayPanel({ dashboard }: { dashboard: Dashboard }) {
       </section>
       <section className="group" aria-labelledby="upcoming-title">
         <h3 id="upcoming-title">
-          Next 7 days <b className="count" aria-label={`${upcoming.length} in the next 7 days`}>{upcoming.length}</b>
+          Next 7 days{" "}
+          <b className="count" aria-label={`${upcoming.length} in the next 7 days`}>
+            {upcoming.length}
+          </b>
         </h3>
         {upcoming.length ? (
           <ul>

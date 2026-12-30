@@ -1,0 +1,8 @@
+# For the scan of the files on disk only. The scan of the git history doesn't use it,
+# so a .env that gets committed is still caught.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env, where local secrets belong"
+paths = ['''(^|/)\.env$''']

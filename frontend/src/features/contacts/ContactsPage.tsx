@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
 import { DataTable, type Column } from "../../components/DataTable/DataTable";
 import { defaultOrders } from "../../components/DataTable/table";
 import { PageHeader } from "../../components/PageHeader";
@@ -21,17 +20,31 @@ const columns: Column<Contact>[] = [
     search: (c) => statusName(c.status),
     cell: (c) => <StatusTag status={c.status} />,
   },
-  { id: "organization", header: "Organization", value: (c) => c.organization?.name, cell: (c) => c.organization?.name ?? <span className="muted">—</span> },
-  { id: "job_title", header: "Job title", value: (c) => c.job_title, cell: (c) => c.job_title ?? <span className="muted">—</span> },
+  {
+    id: "organization",
+    header: "Organization",
+    value: (c) => c.organization?.name,
+    cell: (c) => c.organization?.name ?? <span className="muted">—</span>,
+  },
+  {
+    id: "job_title",
+    header: "Job title",
+    value: (c) => c.job_title,
+    cell: (c) => c.job_title ?? <span className="muted">—</span>,
+  },
   { id: "email", header: "Email", value: (c) => c.email, cell: (c) => c.email ?? <span className="muted">—</span> },
-  { id: "phone", header: "Phone", value: (c) => c.phone, cell: (c) => (c.phone ? <span className="mono">{c.phone}</span> : <span className="muted">—</span>) },
+  {
+    id: "phone",
+    header: "Phone",
+    value: (c) => c.phone,
+    cell: (c) => (c.phone ? <span className="mono">{c.phone}</span> : <span className="muted">—</span>),
+  },
 ];
 
 type Filter = ContactStatus | "all";
 
 export function ContactsPage() {
   const query = useContacts();
-  const navigate = useNavigate();
   const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<Contact | "new" | null>(null);
   const [deleting, setDeleting] = useState<Contact | null>(null);
@@ -56,7 +69,7 @@ export function ContactsPage() {
             columns={columns}
             defaultOrder={defaultOrders.byName}
             rowName={(c) => c.name}
-            onOpen={(c) => navigate(`/contacts/${c.id}`)}
+            rowHref={(c) => `/contacts/${c.id}`}
             onEdit={setEditing}
             onDelete={setDeleting}
             onAdd={() => setEditing("new")}
@@ -68,7 +81,13 @@ export function ContactsPage() {
             toolbar={
               <div className="chips" role="group" aria-label="Filter by status">
                 {chips.map((chip) => (
-                  <button key={chip.key} type="button" className="chip" aria-pressed={filter === chip.key} onClick={() => setFilter(chip.key)}>
+                  <button
+                    key={chip.key}
+                    type="button"
+                    className="chip"
+                    aria-pressed={filter === chip.key}
+                    onClick={() => setFilter(chip.key)}
+                  >
                     {chip.name}
                     <span className="count">{counts[chip.key]}</span>
                   </button>
@@ -78,7 +97,11 @@ export function ContactsPage() {
           />
         )}
       </QueryState>
-      <ContactForm open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} contact={editing === "new" ? null : editing} />
+      <ContactForm
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        contact={editing === "new" ? null : editing}
+      />
       <DeleteContact target={deleting} onClose={() => setDeleting(null)} />
     </main>
   );

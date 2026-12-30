@@ -92,8 +92,17 @@ describe("optimistic move and totals", () => {
   });
 
   test("board and column totals update after a move, and a rollback restores them exactly", () => {
-    const before = { board: boardTotals(deals), proposal: columnTotals(deals, "proposal"), negotiation: columnTotals(deals, "negotiation") };
-    expect(before.board).toEqual({ count: 6, value: 292_000, expected: 21_600 + 28_800 + 15_300 + 39_200 + 50_400 + 3_600, late: 1 });
+    const before = {
+      board: boardTotals(deals),
+      proposal: columnTotals(deals, "proposal"),
+      negotiation: columnTotals(deals, "negotiation"),
+    };
+    expect(before.board).toEqual({
+      count: 6,
+      value: 292_000,
+      expected: 21_600 + 28_800 + 15_300 + 39_200 + 50_400 + 3_600,
+      late: 1,
+    });
     expect(before.proposal).toEqual({ count: 3, value: 146_000, expected: 65_700, late: 0 });
 
     const after = applyMove(deals, 2, { stage: "negotiation", after_id: 4, before_id: 5 }, TODAY);
@@ -108,7 +117,11 @@ describe("optimistic move and totals", () => {
 
     // The rollback is the snapshot taken before the move.
     const snapshot = deals;
-    expect({ board: boardTotals(snapshot), proposal: columnTotals(snapshot, "proposal"), negotiation: columnTotals(snapshot, "negotiation") }).toEqual(before);
+    expect({
+      board: boardTotals(snapshot),
+      proposal: columnTotals(snapshot, "proposal"),
+      negotiation: columnTotals(snapshot, "negotiation"),
+    }).toEqual(before);
     expect(toColumns(snapshot)).toEqual(toColumns(deals));
   });
 });

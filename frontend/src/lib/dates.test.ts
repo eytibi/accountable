@@ -1,5 +1,19 @@
 import { describe, expect, test } from "vitest";
-import { followUpDue, formatDate, formatDateTime, formatLongDay, formatShortDay, isLate, relativeDue, todayISO } from "./dates";
+import {
+  followUpDue,
+  formatDate,
+  formatDateTime,
+  formatLongDay,
+  formatMonth,
+  formatMonthLong,
+  formatShortDay,
+  isLate,
+  isValidDate,
+  nowLocalInput,
+  relativeDue,
+  toLocalInput,
+  todayISO,
+} from "./dates";
 
 const today = "2026-12-18";
 
@@ -53,4 +67,19 @@ describe("followUpDue", () => {
     expect(followUpDue("2026-12-18", today)).toBe("Today");
     expect(followUpDue("2026-12-21", today)).toBe("Mon 21 Dec");
   });
+});
+
+test("months read as Dec and December 2026", () => {
+  expect(formatMonth("2026-12")).toBe("Dec");
+  expect(formatMonthLong("2026-12")).toBe("December 2026");
+});
+
+test("times take the form a date and time input needs", () => {
+  expect(nowLocalInput(new Date(2026, 11, 18, 9, 5, 30))).toBe("2026-12-18T09:05");
+  expect(toLocalInput("2026-12-18T10:42:59")).toBe("2026-12-18T10:42");
+});
+
+test("only real calendar dates are valid", () => {
+  expect(isValidDate("2028-02-29")).toBe(true);
+  for (const bad of ["2027-02-29", "2027-13-01", "18 Dec 2026", ""]) expect(isValidDate(bad)).toBe(false);
 });

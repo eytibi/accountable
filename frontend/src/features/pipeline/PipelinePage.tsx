@@ -56,7 +56,9 @@ export function PipelinePage() {
       <DealForm
         open={adding !== null}
         onOpenChange={(open) => !open && setAdding(null)}
-        defaults={adding && adding !== "any" ? { stage: adding, probability: String(probabilityFor(adding)) } : undefined}
+        defaults={
+          adding && adding !== "any" ? { stage: adding, probability: String(probabilityFor(adding)) } : undefined
+        }
       />
     </main>
   );

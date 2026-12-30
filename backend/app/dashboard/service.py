@@ -1,8 +1,9 @@
 """Every dashboard figure, worked out from the current data (R-DASH-1 to R-DASH-7)."""
 
+from collections.abc import Sequence
 from datetime import date, timedelta
 
-from sqlalchemy import Connection, and_, select
+from sqlalchemy import Connection, Row, and_, select
 
 from app.activities.service import list_activities
 from app.core import clock
@@ -28,7 +29,7 @@ def _key(day: date) -> str:
     return f"{day.year:04d}-{day.month:02d}"
 
 
-def kpis(rows: list, today: date) -> dict:
+def kpis(rows: Sequence[Row], today: date) -> dict:
     open_deals = [d for d in rows if stages.is_open(d.stage)]
     this_month = month_start(today)
     last_month = add_months(this_month, -1)
@@ -42,9 +43,7 @@ def kpis(rows: list, today: date) -> dict:
     won_before = won_between(last_month, this_month)
     won_now_value = sum(d.value for d in won_now)
     won_before_value = sum(d.value for d in won_before)
-    change = (
-        None if won_before_value == 0 else round((won_now_value - won_before_value) / won_before_value * 100)
-    )
+    change = None if won_before_value == 0 else round((won_now_value - won_before_value) / won_before_value * 100)
 
     closed = [d for d in rows if d.stage in stages.CLOSED_STAGES and window_start <= d.close_date < next_month]
     won_count = sum(1 for d in closed if d.stage == "won")
@@ -64,7 +63,7 @@ def kpis(rows: list, today: date) -> dict:
     }
 
 
-def monthly(rows: list, today: date) -> list[dict]:
+def monthly(rows: Sequence[Row], today: date) -> list[dict]:
     """The last 6 months including this one: revenue won, and won and lost counts, by close date."""
     this_month = month_start(today)
     months = []
@@ -84,7 +83,7 @@ def monthly(rows: list, today: date) -> list[dict]:
     return months
 
 
-def forecast(rows: list, today: date) -> list[dict]:
+def forecast(rows: Sequence[Row], today: date) -> list[dict]:
     """The rest of this month, then the next 3: value × probability of the open deals closing in each.
 
     This month counts the open deals closing from today to its end; the chart
@@ -94,7 +93,7 @@ def forecast(rows: list, today: date) -> list[dict]:
     """
     this_month = month_start(today)
     result = []
-    for i in range(0, FORECAST_MONTHS + 1):
+    for i in range(FORECAST_MONTHS + 1):
         start = today if i == 0 else add_months(this_month, i)
         end = add_months(this_month, i + 1)
         due = [d for d in rows if stages.is_open(d.stage) and start <= d.close_date < end]
@@ -108,7 +107,7 @@ def forecast(rows: list, today: date) -> list[dict]:
     return result
 
 
-def funnel(rows: list) -> list[dict]:
+def funnel(rows: Sequence[Row]) -> list[dict]:
     """Value that reached each open stage and Won, by furthest stage (concern 4)."""
     result = []
     top_value = None
@@ -139,7 +138,10 @@ def follow_ups(conn: Connection, today: date) -> dict:
         activities.c.follow_up_date >= today,
         activities.c.follow_up_date <= today + timedelta(days=UPCOMING_DAYS),
     )
-    by_due = lambda a: (a["follow_up_date"], a["id"])  # noqa: E731
+
+    def by_due(activity: dict) -> tuple[date, int]:
+        return activity["follow_up_date"], activity["id"]
+
     return {"overdue": sorted(overdue, key=by_due), "upcoming": sorted(upcoming, key=by_due)}
 
 

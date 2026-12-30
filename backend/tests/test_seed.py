@@ -4,12 +4,18 @@ from collections import Counter
 from datetime import date, timedelta
 
 import pytest
-
 from app.dashboard.service import add_months, month_start
 from app.deals import stages
 from app.seed import build
 
-DATES = [date(2026, 12, 18), date(2027, 1, 1), date(2026, 10, 31), date(2027, 3, 31), date(2028, 2, 29), date(2027, 7, 1)]
+DATES = [
+    date(2026, 12, 18),
+    date(2027, 1, 1),
+    date(2026, 10, 31),
+    date(2027, 3, 31),
+    date(2028, 2, 29),
+    date(2027, 7, 1),
+]
 
 
 @pytest.fixture(params=DATES, ids=str)

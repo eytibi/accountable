@@ -16,7 +16,14 @@ export function IconRail() {
         <Check size={20} strokeWidth={3.2} aria-hidden />
       </span>
       {SECTIONS.map(({ to, label, title, icon: Icon, end }) => (
-        <NavLink key={to} to={to} end={end} title={title} aria-label={title} className={({ isActive }) => (isActive ? "active" : undefined)}>
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          title={title}
+          aria-label={title}
+          className={({ isActive }) => (isActive ? "active" : undefined)}
+        >
           <Icon size={20} strokeWidth={1.8} aria-hidden />
           <span aria-hidden>{label}</span>
         </NavLink>

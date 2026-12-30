@@ -56,9 +56,7 @@ export function KpiPanel({ kpis }: { kpis: Dashboard["kpis"] }) {
       <div data-testid="kpi-winrate">
         <div className="l">Win rate</div>
         <div className="v">{kpis.win_rate === null ? "—" : `${kpis.win_rate}%`}</div>
-        <div className="s">
-          Last 6 months
-        </div>
+        <div className="s">Last 6 months</div>
       </div>
     </section>
   );

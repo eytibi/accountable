@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
 import { DataTable, type Column } from "../../components/DataTable/DataTable";
 import { defaultOrders } from "../../components/DataTable/table";
 import { PageHeader } from "../../components/PageHeader";
@@ -25,18 +24,51 @@ const muted = <span className="muted">—</span>;
 
 const columns: Column<Deal>[] = [
   { id: "name", header: "Name", value: (d) => d.name },
-  { id: "organization", header: "Organization", value: (d) => d.organization?.name, cell: (d) => d.organization?.name ?? muted },
-  { id: "main_contact", header: "Main contact", value: (d) => d.main_contact?.name, cell: (d) => d.main_contact?.name ?? muted },
-  { id: "stage", header: "Stage", value: (d) => STAGE_KEYS.indexOf(d.stage), search: (d) => stageName(d.stage), cell: (d) => <StageTag stage={d.stage} /> },
+  {
+    id: "organization",
+    header: "Organization",
+    value: (d) => d.organization?.name,
+    cell: (d) => d.organization?.name ?? muted,
+  },
+  {
+    id: "main_contact",
+    header: "Main contact",
+    value: (d) => d.main_contact?.name,
+    cell: (d) => d.main_contact?.name ?? muted,
+  },
+  {
+    id: "stage",
+    header: "Stage",
+    value: (d) => STAGE_KEYS.indexOf(d.stage),
+    search: (d) => stageName(d.stage),
+    cell: (d) => <StageTag stage={d.stage} />,
+  },
   { id: "value", header: "Value", value: (d) => d.value, numeric: true, cell: (d) => formatMoney(d.value) },
-  { id: "probability", header: "Probability", value: (d) => d.probability, numeric: true, cell: (d) => `${d.probability}%` },
-  { id: "expected", header: "Expected revenue", value: (d) => d.expected_revenue, numeric: true, cell: (d) => formatMoney(d.expected_revenue) },
-  { id: "close_date", header: "Close date", value: (d) => d.close_date, searchable: false, cell: (d) => <CloseDate deal={d} /> },
+  {
+    id: "probability",
+    header: "Probability",
+    value: (d) => d.probability,
+    numeric: true,
+    cell: (d) => `${d.probability}%`,
+  },
+  {
+    id: "expected",
+    header: "Expected revenue",
+    value: (d) => d.expected_revenue,
+    numeric: true,
+    cell: (d) => formatMoney(d.expected_revenue),
+  },
+  {
+    id: "close_date",
+    header: "Close date",
+    value: (d) => d.close_date,
+    searchable: false,
+    cell: (d) => <CloseDate deal={d} />,
+  },
 ];
 
 export function DealsPage() {
   const query = useDeals();
-  const navigate = useNavigate();
   const [editing, setEditing] = useState<Deal | "new" | null>(null);
   const [deleting, setDeleting] = useState<Deal | null>(null);
   const rows = useMemo(() => query.data ?? [], [query.data]);
@@ -52,7 +84,7 @@ export function DealsPage() {
             columns={columns}
             defaultOrder={defaultOrders.byCloseDate}
             rowName={(d) => d.name}
-            onOpen={(d) => navigate(`/deals/${d.id}`)}
+            rowHref={(d) => `/deals/${d.id}`}
             onEdit={setEditing}
             onDelete={setDeleting}
             onAdd={() => setEditing("new")}
@@ -62,7 +94,11 @@ export function DealsPage() {
           />
         )}
       </QueryState>
-      <DealForm open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} deal={editing === "new" ? null : editing} />
+      <DealForm
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        deal={editing === "new" ? null : editing}
+      />
       <DeleteDeal target={deleting} onClose={() => setDeleting(null)} />
     </main>
   );

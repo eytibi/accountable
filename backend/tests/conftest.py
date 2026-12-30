@@ -3,10 +3,9 @@
 from datetime import date, datetime
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.core import clock, db
 from app.core.tables import activities
+from fastapi.testclient import TestClient
 
 TODAY = date(2026, 12, 18)
 NOW = datetime(2026, 12, 18, 10, 30, 0)
@@ -34,7 +33,7 @@ def conn(database):
 @pytest.fixture
 def client(database, monkeypatch):
     # Startup would seed an empty database; API tests start from nothing.
-    import app.main as main
+    from app import main
 
     monkeypatch.setattr(main, "prepare_database", lambda: None)
 
@@ -57,14 +56,18 @@ class Factory:
         from app.organizations.schemas import OrganizationCreate
         from app.organizations.service import create_organization
 
-        return create_organization(self.conn, OrganizationCreate(**{"name": f"Org {self._next()}", **fields}))
+        return create_organization(
+            self.conn, OrganizationCreate.model_validate({"name": f"Org {self._next()}", **fields})
+        )
 
     def contact(self, **fields):
         from app.contacts.schemas import ContactCreate
         from app.contacts.service import create_contact
 
         n = self._next()
-        return create_contact(self.conn, ContactCreate(**{"first_name": "Pat", "last_name": f"Person{n}", **fields}))
+        return create_contact(
+            self.conn, ContactCreate.model_validate({"first_name": "Pat", "last_name": f"Person{n}", **fields})
+        )
 
     def deal(self, **fields):
         from app.deals.schemas import DealCreate
@@ -79,7 +82,7 @@ class Factory:
             "close_date": date(2027, 1, 15),
             **fields,
         }
-        return create_deal(self.conn, DealCreate(**data))
+        return create_deal(self.conn, DealCreate.model_validate(data))
 
     def activity(self, **fields):
         """Inserted directly, so tests can make system activities and set any date."""

@@ -1,7 +1,15 @@
 import { expect, test } from "vitest";
 import { dealSchema, parseWhole, toDealInput } from "./schema";
 
-const good = { name: "POS upgrade", organization_id: "1", main_contact_id: "", stage: "proposal", value: "48500", probability: "45", close_date: "2027-01-20" };
+const good = {
+  name: "POS upgrade",
+  organization_id: "1",
+  main_contact_id: "",
+  stage: "proposal",
+  value: "48500",
+  probability: "45",
+  close_date: "2027-01-20",
+};
 
 function errors(values: Record<string, string>, mode: "add" | "edit" = "add") {
   const result = dealSchema(mode).safeParse({ ...good, ...values });

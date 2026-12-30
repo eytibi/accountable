@@ -6,20 +6,31 @@ import { formatDate } from "../../lib/dates";
 import { formatMoney } from "../../lib/money";
 import type { Deal } from "../deals/api";
 
+/** Opens the deal. Its clicks and keys stay off the card, where Enter and Space pick the deal up. */
+function DealLink({ deal, className }: { deal: Deal; className?: string }) {
+  return (
+    <Link
+      className={className}
+      to={`/deals/${deal.id}`}
+      draggable={false}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      {deal.name}
+    </Link>
+  );
+}
+
 export function CardBody({ deal }: { deal: Deal }) {
   return (
     <>
       <div className="top">
-        <Link className="n" to={`/deals/${deal.id}`} draggable={false} onClick={(e) => e.stopPropagation()}>
-          {deal.name}
-        </Link>
+        <DealLink deal={deal} className="n" />
         <span className="v">{formatMoney(deal.value)}</span>
       </div>
       <div className="o">{deal.organization?.name ?? "No organization"}</div>
       <div className="b">
-        <span className="p">
-          {deal.late ? <LateTag /> : <span>{deal.probability}%</span>}
-        </span>
+        <span className="p">{deal.late ? <LateTag /> : <span>{deal.probability}%</span>}</span>
         <span className="d">{formatDate(deal.close_date)}</span>
       </div>
     </>
@@ -30,7 +41,7 @@ export function CardBody({ deal }: { deal: Deal }) {
 export function DealCard({ deal, onOpen }: { deal: Deal; onOpen: (deal: Deal) => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id });
   return (
-    <article
+    <div
       ref={setNodeRef}
       className={`card${deal.late ? " late" : ""}${isDragging ? " placeholder" : ""}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
@@ -40,9 +51,12 @@ export function DealCard({ deal, onOpen }: { deal: Deal; onOpen: (deal: Deal) =>
       onClick={() => onOpen(deal)}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => listeners?.onKeyDown?.(e)}
     >
       <CardBody deal={deal} />
-    </article>
+    </div>
   );
 }
 
@@ -59,10 +73,11 @@ export function MiniCard({ deal, onOpen }: { deal: Deal; onOpen: (deal: Deal) =>
       onClick={() => onOpen(deal)}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => listeners?.onKeyDown?.(e)}
     >
-      <Link to={`/deals/${deal.id}`} draggable={false} onClick={(e) => e.stopPropagation()}>
-        {deal.name}
-      </Link>
+      <DealLink deal={deal} />
       <span className="v">{formatMoney(deal.value)}</span>
     </div>
   );

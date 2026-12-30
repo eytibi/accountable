@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
+import { Link, useNavigate } from "react-router";
 import { Button } from "../Button";
 import { EmptyState } from "../EmptyState";
 import { compareValues, nextSort, textMatches } from "./table";
@@ -44,7 +45,7 @@ export function DataTable<T extends { id: number }>({
   columns,
   defaultOrder,
   rowName,
-  onOpen,
+  rowHref,
   onEdit,
   onDelete,
   onAdd,
@@ -60,7 +61,8 @@ export function DataTable<T extends { id: number }>({
   columns: Column<T>[];
   defaultOrder: (a: T, b: T) => number;
   rowName: (row: T) => string;
-  onOpen: (row: T) => void;
+  /** The address of the row's record page. */
+  rowHref: (row: T) => string;
   onEdit: (row: T) => void;
   onDelete: (row: T) => void;
   onAdd: () => void;
@@ -71,6 +73,7 @@ export function DataTable<T extends { id: number }>({
   onClearFilter?: () => void;
   emptyLine: string;
 }) {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -145,7 +148,9 @@ export function DataTable<T extends { id: number }>({
         <EmptyState
           line={searching ? `Nothing matches “${search.trim()}”.` : "Nothing matches this filter."}
           action={
-            <Button onClick={clear}>{searching && filterActive ? "Clear search and filter" : searching ? "Clear search" : "Clear filter"}</Button>
+            <Button onClick={clear}>
+              {searching && filterActive ? "Clear search and filter" : searching ? "Clear search" : "Clear filter"}
+            </Button>
           }
         />
       ) : (
@@ -180,23 +185,18 @@ export function DataTable<T extends { id: number }>({
               {visible.map((row) => {
                 const original = row.original;
                 return (
-                  <tr key={row.id} onClick={() => onOpen(original)} data-row-name={rowName(original)}>
+                  <tr key={row.id} onClick={() => navigate(rowHref(original))} data-row-name={rowName(original)}>
                     {columns.map((col, i) => {
                       const content = col.cell ? col.cell(original) : (col.value(original) ?? "");
                       return (
-                        <td key={col.id} className={[col.numeric && "num", col.className].filter(Boolean).join(" ") || undefined}>
+                        <td
+                          key={col.id}
+                          className={[col.numeric && "num", col.className].filter(Boolean).join(" ") || undefined}
+                        >
                           {i === 0 ? (
-                            <a
-                              className="primary-cell"
-                              href="#"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                onOpen(original);
-                              }}
-                            >
+                            <Link className="primary-cell" to={rowHref(original)} onClick={(e) => e.stopPropagation()}>
                               {content}
-                            </a>
+                            </Link>
                           ) : (
                             content
                           )}

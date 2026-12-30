@@ -3,7 +3,16 @@
 
 def test_crud_and_defaults(client):
     org = client.post("/api/organizations", json={"name": "Acme"}).json()
-    created = client.post("/api/contacts", json={"first_name": "Priya", "last_name": "Raman", "email": "priya@acme.com", "organization_id": org["id"], "job_title": "COO"})
+    created = client.post(
+        "/api/contacts",
+        json={
+            "first_name": "Priya",
+            "last_name": "Raman",
+            "email": "priya@acme.com",
+            "organization_id": org["id"],
+            "job_title": "COO",
+        },
+    )
     assert created.status_code == 201, created.text
     person = created.json()
     assert person["status"] == "lead"
@@ -37,8 +46,20 @@ def test_unknown_organization_refused(client):
 
 def test_detail_has_organization_and_deals(client):
     org = client.post("/api/organizations", json={"name": "Acme"}).json()
-    person = client.post("/api/contacts", json={"first_name": "A", "last_name": "B", "organization_id": org["id"]}).json()
-    deal = client.post("/api/deals", json={"name": "D", "organization_id": org["id"], "main_contact_id": person["id"], "stage": "new", "value": 100, "close_date": "2027-01-10"}).json()
+    person = client.post(
+        "/api/contacts", json={"first_name": "A", "last_name": "B", "organization_id": org["id"]}
+    ).json()
+    deal = client.post(
+        "/api/deals",
+        json={
+            "name": "D",
+            "organization_id": org["id"],
+            "main_contact_id": person["id"],
+            "stage": "new",
+            "value": 100,
+            "close_date": "2027-01-10",
+        },
+    ).json()
     detail = client.get(f"/api/contacts/{person['id']}").json()
     assert detail["organization"]["name"] == "Acme"
     assert [d["id"] for d in detail["deals"]] == [deal["id"]]

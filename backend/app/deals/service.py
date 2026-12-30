@@ -5,6 +5,7 @@ from datetime import date
 from sqlalchemy import Connection, Select, and_, delete, func, select
 
 from app.core import clock
+from app.core.db import insert_row
 from app.core.errors import FieldErrors, NotFound
 from app.core.tables import activities, contacts, deals, organizations
 from app.deals import stages
@@ -26,11 +27,7 @@ def _deal_query() -> Select:
 
 def serialize(row, today: date | None = None) -> dict:
     today = today or clock.today()
-    org = (
-        {"id": row.organization_id, "name": row.organization_name}
-        if row.organization_id is not None
-        else None
-    )
+    org = {"id": row.organization_id, "name": row.organization_name} if row.organization_id is not None else None
     contact = (
         {
             "id": row.main_contact_id,
@@ -79,9 +76,7 @@ def _check_links(conn: Connection, organization_id: int | None, main_contact_id:
         if exists is None:
             errors["organization_id"] = "That organization doesn't exist"
     if main_contact_id is not None:
-        contact = conn.execute(
-            select(contacts.c.organization_id).where(contacts.c.id == main_contact_id)
-        ).first()
+        contact = conn.execute(select(contacts.c.organization_id).where(contacts.c.id == main_contact_id)).first()
         if contact is None:
             errors["main_contact_id"] = "That contact doesn't exist"
         elif organization_id is not None and contact.organization_id != organization_id:
@@ -93,22 +88,22 @@ def _check_links(conn: Connection, organization_id: int | None, main_contact_id:
 def create_deal(conn: Connection, data: DealCreate) -> dict:
     _check_links(conn, data.organization_id, data.main_contact_id)
     now = clock.now()
-    result = conn.execute(
-        deals.insert().values(
-            name=data.name,
-            organization_id=data.organization_id,
-            main_contact_id=data.main_contact_id,
-            stage=data.stage,
-            value=data.value,
-            probability=stages.probability_for(data.stage) if data.probability is None else data.probability,
-            close_date=data.close_date,
-            furthest_stage=stages.furthest_after(None, data.stage),
-            position=stages.top_position(conn, data.stage),
-            created_at=now,
-            updated_at=now,
-        )
+    new_id = insert_row(
+        conn,
+        deals,
+        name=data.name,
+        organization_id=data.organization_id,
+        main_contact_id=data.main_contact_id,
+        stage=data.stage,
+        value=data.value,
+        probability=stages.probability_for(data.stage) if data.probability is None else data.probability,
+        close_date=data.close_date,
+        furthest_stage=stages.furthest_after(None, data.stage),
+        position=stages.top_position(conn, data.stage),
+        created_at=now,
+        updated_at=now,
     )
-    return get_deal(conn, result.inserted_primary_key[0])
+    return get_deal(conn, new_id)
 
 
 def update_deal(conn: Connection, deal_id: int, data: DealUpdate) -> dict:
@@ -146,9 +141,7 @@ def update_deal(conn: Connection, deal_id: int, data: DealUpdate) -> dict:
         if new_stage in stages.OPEN_STAGES:
             # A deal moved by edit goes to the top of its new column.
             conn.execute(
-                deals.update()
-                .where(deals.c.id == deal_id)
-                .values(position=stages.top_position(conn, new_stage))
+                deals.update().where(deals.c.id == deal_id).values(position=stages.top_position(conn, new_stage))
             )
     elif changes:
         conn.execute(deals.update().where(deals.c.id == deal_id).values(**changes, updated_at=clock.now()))
@@ -159,9 +152,7 @@ def move_deal(conn: Connection, deal_id: int, data: DealMove) -> dict:
     """Change stage and position in one go (R-PIPE-3)."""
     current = get_deal(conn, deal_id)
     try:
-        position = stages.position_between(
-            conn, data.stage, deal_id, after_id=data.after_id, before_id=data.before_id
-        )
+        position = stages.position_between(conn, data.stage, deal_id, after_id=data.after_id, before_id=data.before_id)
     except stages.BadNeighbour as exc:
         raise FieldErrors({"stage": str(exc)}) from exc
     effects = stages.StageChangeEffects()
@@ -192,12 +183,8 @@ def delete_impact(conn: Connection, deal_id: int) -> dict:
 def delete_deal(conn: Connection, deal_id: int) -> None:
     """R-DEL-4: deal-only activities go with it, shared ones stay on the contact."""
     get_deal(conn, deal_id)
+    conn.execute(delete(activities).where(and_(activities.c.deal_id == deal_id, activities.c.contact_id.is_(None))))
     conn.execute(
-        delete(activities).where(and_(activities.c.deal_id == deal_id, activities.c.contact_id.is_(None)))
-    )
-    conn.execute(
-        activities.update()
-        .where(activities.c.deal_id == deal_id)
-        .values(deal_id=None, updated_at=clock.now())
+        activities.update().where(activities.c.deal_id == deal_id).values(deal_id=None, updated_at=clock.now())
     )
     conn.execute(delete(deals).where(deals.c.id == deal_id))

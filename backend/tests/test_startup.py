@@ -1,12 +1,11 @@
 """Startup and persistence: R-RUN-3, R-RUN-4, R-DATA-1."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select, text
-
 from app.core import db
 from app.core.tables import organizations
 from app.main import app
 from app.seed import seed, seed_if_empty
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select, text
 
 
 def count(engine, table=organizations):
@@ -33,7 +32,11 @@ def test_empty_database_is_seeded(database):
 
 def test_database_with_data_is_left_alone(database):
     with database.begin() as conn:
-        conn.execute(organizations.insert().values(name="Mine", created_at=text("CURRENT_TIMESTAMP"), updated_at=text("CURRENT_TIMESTAMP")))
+        conn.execute(
+            organizations.insert().values(
+                name="Mine", created_at=text("CURRENT_TIMESTAMP"), updated_at=text("CURRENT_TIMESTAMP")
+            )
+        )
     assert seed_if_empty(database) is False
     assert count(database) == 1
 
@@ -56,7 +59,11 @@ def test_data_survives_a_new_engine(tmp_path, monkeypatch):
 def test_seed_resets_while_another_connection_is_open(database):
     seed_if_empty(database)
     with database.begin() as conn:
-        conn.execute(organizations.insert().values(name="Extra", created_at=text("CURRENT_TIMESTAMP"), updated_at=text("CURRENT_TIMESTAMP")))
+        conn.execute(
+            organizations.insert().values(
+                name="Extra", created_at=text("CURRENT_TIMESTAMP"), updated_at=text("CURRENT_TIMESTAMP")
+            )
+        )
     other = db.make_engine(db.database_path())
     with other.connect() as reader:
         reader.execute(select(organizations)).all()  # an open connection, like the running app

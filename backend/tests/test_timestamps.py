@@ -19,8 +19,13 @@ def check(client, path, record, patch):
 def test_every_record_type(client):
     org = client.post("/api/organizations", json={"name": "Acme"}).json()
     person = client.post("/api/contacts", json={"first_name": "A", "last_name": "B"}).json()
-    deal = client.post("/api/deals", json={"name": "D", "organization_id": org["id"], "stage": "new", "value": 1, "close_date": "2027-01-01"}).json()
-    activity = client.post("/api/activities", json={"type": "note", "description": "x", "contact_id": person["id"]}).json()
+    deal = client.post(
+        "/api/deals",
+        json={"name": "D", "organization_id": org["id"], "stage": "new", "value": 1, "close_date": "2027-01-01"},
+    ).json()
+    activity = client.post(
+        "/api/activities", json={"type": "note", "description": "x", "contact_id": person["id"]}
+    ).json()
 
     check(client, "/api/organizations", org, {"notes": "n"})
     clock.set_now(datetime(2026, 12, 18, 10, 30))

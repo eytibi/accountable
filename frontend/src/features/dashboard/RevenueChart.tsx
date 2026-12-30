@@ -1,4 +1,14 @@
-import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, Tooltip, XAxis, YAxis, type TooltipContentProps } from "recharts";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceArea,
+  ReferenceLine,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type TooltipContentProps,
+} from "recharts";
 import { formatMonth, formatMonthLong } from "../../lib/dates";
 import { formatMoney, formatMoneyShort } from "../../lib/money";
 import type { Dashboard } from "./api";
@@ -39,7 +49,12 @@ export type LabelPlace = "won" | "finish" | "next";
  * Which figures the chart labels (spec 2.4): this month's revenue won, this month's
  * expected finish when it's higher than that, and next month's expected revenue.
  */
-export function labelPlace(point: Point, key: "won" | "expected", current: string, next: string | undefined): LabelPlace | null {
+export function labelPlace(
+  point: Point,
+  key: "won" | "expected",
+  current: string,
+  next: string | undefined,
+): LabelPlace | null {
   if (key === "won") return point.month === current ? "won" : null;
   if (point.forecast) return point.month === next ? "next" : null;
   return point.month === current && point.pending > 0 ? "finish" : null;
@@ -113,7 +128,13 @@ export function RevenueChart({ dashboard }: { dashboard: Dashboard }) {
     };
 
   return (
-    <LineChart responsive style={{ width: "100%", height: 290 }} data={data} margin={{ top: TOP_MARGIN, right: 16, bottom: 0, left: 4 }} accessibilityLayer>
+    <LineChart
+      responsive
+      style={{ width: "100%", height: 290 }}
+      data={data}
+      margin={{ top: TOP_MARGIN, right: 16, bottom: 0, left: 4 }}
+      accessibilityLayer
+    >
       <CartesianGrid vertical={false} stroke="rgb(205 216 219 / 60%)" />
       {next && last && <ReferenceArea x1={next} x2={last} fill="#FFC145" fillOpacity={0.1} ifOverflow="extendDomain" />}
       <XAxis
@@ -122,7 +143,14 @@ export function RevenueChart({ dashboard }: { dashboard: Dashboard }) {
         tick={(props: { x: number | string; y: number | string; payload: { value: unknown } }) => {
           const month = String(props.payload.value);
           return (
-            <text x={Number(props.x)} y={Number(props.y) + 14} textAnchor="middle" {...axis} fill={month === current ? INK : MUTED} fontWeight={month === current ? 600 : 400}>
+            <text
+              x={Number(props.x)}
+              y={Number(props.y) + 14}
+              textAnchor="middle"
+              {...axis}
+              fill={month === current ? INK : MUTED}
+              fontWeight={month === current ? 600 : 400}
+            >
               {formatMonth(month)}
             </text>
           );
@@ -131,13 +159,27 @@ export function RevenueChart({ dashboard }: { dashboard: Dashboard }) {
         tickLine={false}
         padding={{ left: 20, right: 20 }}
       />
-      <YAxis tickFormatter={(v: number) => formatMoneyShort(v).short} tick={axis} axisLine={false} tickLine={false} width={56} />
+      <YAxis
+        tickFormatter={(v: number) => formatMoneyShort(v).short}
+        tick={axis}
+        axisLine={false}
+        tickLine={false}
+        width={56}
+      />
       <ReferenceLine
         x={current}
         stroke={INK}
         strokeDasharray="3 4"
         strokeOpacity={0.5}
-        label={{ value: "Today", position: "insideTopLeft", offset: TODAY_OFFSET, fill: INK, fontSize: 12, fontWeight: 600, fontFamily: "JetBrains Mono, monospace" }}
+        label={{
+          value: "Today",
+          position: "insideTopLeft",
+          offset: TODAY_OFFSET,
+          fill: INK,
+          fontSize: 12,
+          fontWeight: 600,
+          fontFamily: "JetBrains Mono, monospace",
+        }}
       />
       <Tooltip content={TooltipBox} cursor={{ stroke: "#CDD8DB" }} />
       <Line

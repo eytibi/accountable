@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
+import { MemoryRouter, useLocation } from "react-router";
 import { DataTable, type Column } from "./DataTable";
 import { defaultOrders, nextSort, rowMatches, textMatches } from "./table";
 
@@ -22,6 +23,11 @@ describe("helpers", () => {
     expect(state).toEqual({ id: "name", desc: true });
     expect(nextSort(state, "name")).toBeNull();
     expect(nextSort({ id: "name", desc: true }, "value")).toEqual({ id: "value", desc: false });
+  });
+
+  test("deals closing on the same day go by name", () => {
+    const deals = ["b", "A"].map((name) => ({ name, close_date: "2027-01-15" }));
+    expect(deals.sort(defaultOrders.byCloseDate).map((d) => d.name)).toEqual(["A", "b"]);
   });
 
   test("default orders: by name, and deals by close date", () => {
@@ -55,6 +61,10 @@ const columns: Column<Row>[] = [
   { id: "value", header: "Open value", value: (r) => r.value, numeric: true },
 ];
 
+function CurrentPath() {
+  return <output data-testid="path">{useLocation().pathname}</output>;
+}
+
 function setup(extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
   const props = {
     label: "Organizations",
@@ -62,7 +72,7 @@ function setup(extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
     columns,
     defaultOrder: defaultOrders.byName,
     rowName: (r: Row) => r.name,
-    onOpen: vi.fn(),
+    rowHref: (r: Row) => `/organizations/${r.id}`,
     onEdit: vi.fn(),
     onDelete: vi.fn(),
     onAdd: vi.fn(),
@@ -70,7 +80,12 @@ function setup(extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
     emptyLine: "No organizations yet.",
     ...extra,
   };
-  render(<DataTable<Row> {...props} />);
+  render(
+    <MemoryRouter>
+      <DataTable<Row> {...props} />
+      <CurrentPath />
+    </MemoryRouter>,
+  );
   return props;
 }
 
@@ -137,12 +152,53 @@ describe("DataTable", () => {
     const props = setup();
     await user.click(screen.getByRole("button", { name: "Edit acme" }));
     expect(props.onEdit).toHaveBeenCalledWith(rows[1]);
-    expect(props.onOpen).not.toHaveBeenCalled();
+    expect(screen.getByTestId("path")).toHaveTextContent(/^\/$/);
     await user.click(screen.getByRole("button", { name: "Delete acme" }));
     expect(props.onDelete).toHaveBeenCalledWith(rows[1]);
     await user.click(screen.getByRole("link", { name: "acme" }));
-    expect(props.onOpen).toHaveBeenCalledWith(rows[1]);
+    expect(screen.getByTestId("path")).toHaveTextContent(`/organizations/${rows[1].id}`);
     await user.click(screen.getByRole("button", { name: "Add organization" }));
     expect(props.onAdd).toHaveBeenCalled();
+  });
+
+  test("clicking a cell opens the row's record", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole("cell", { name: "Retail" }));
+    expect(screen.getByTestId("path")).toHaveTextContent("/organizations/1");
+  });
+
+  test("each row's name is a link the keyboard can reach and open", async () => {
+    const user = userEvent.setup();
+    setup();
+    const link = screen.getByRole("link", { name: "Halden Logistics" });
+    expect(link).toHaveAttribute("href", "/organizations/3");
+    link.focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByTestId("path")).toHaveTextContent("/organizations/3");
+  });
+
+  test("numbers aren't searched", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.type(screen.getByRole("searchbox"), "48000");
+    expect(screen.getByText("Nothing matches “48000”.")).toBeInTheDocument();
+  });
+
+  test("a search within a filter clears both", async () => {
+    const user = userEvent.setup();
+    const onClearFilter = vi.fn();
+    setup({ filterActive: true, onClearFilter });
+    await user.type(screen.getByRole("searchbox"), "zzz");
+    await user.click(screen.getByRole("button", { name: "Clear search and filter" }));
+    expect(onClearFilter).toHaveBeenCalledOnce();
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(names()).toHaveLength(3);
+  });
+
+  test("with no records it shows the empty line", () => {
+    setup({ rows: [] });
+    expect(screen.getByText("No organizations yet.")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });

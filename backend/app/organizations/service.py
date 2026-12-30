@@ -3,6 +3,7 @@
 from sqlalchemy import Connection, case, delete, func, select
 
 from app.core import clock
+from app.core.db import insert_row
 from app.core.errors import NotFound
 from app.core.tables import contacts, deals, organizations
 from app.deals import service as deal_service
@@ -25,9 +26,7 @@ def _serialize(row) -> dict:
 def list_organizations(conn: Connection) -> list[dict]:
     """With contact count, open deal count and open value (R-TBL-4)."""
     contact_counts = (
-        select(contacts.c.organization_id, func.count().label("n"))
-        .group_by(contacts.c.organization_id)
-        .subquery()
+        select(contacts.c.organization_id, func.count().label("n")).group_by(contacts.c.organization_id).subquery()
     )
     is_open = deals.c.stage.not_in(CLOSED_STAGES)
     deal_sums = (
@@ -80,10 +79,8 @@ def get_organization(conn: Connection, org_id: int) -> dict:
 
 def create_organization(conn: Connection, data: OrganizationCreate) -> dict:
     now = clock.now()
-    result = conn.execute(
-        organizations.insert().values(**data.model_dump(), created_at=now, updated_at=now)
-    )
-    return _serialize(_get_row(conn, result.inserted_primary_key[0]))
+    new_id = insert_row(conn, organizations, **data.model_dump(), created_at=now, updated_at=now)
+    return _serialize(_get_row(conn, new_id))
 
 
 def update_organization(conn: Connection, org_id: int, data: OrganizationUpdate) -> dict:
@@ -91,18 +88,14 @@ def update_organization(conn: Connection, org_id: int, data: OrganizationUpdate)
     changes = data.model_dump(exclude_unset=True)
     if changes:
         conn.execute(
-            organizations.update()
-            .where(organizations.c.id == org_id)
-            .values(**changes, updated_at=clock.now())
+            organizations.update().where(organizations.c.id == org_id).values(**changes, updated_at=clock.now())
         )
     return _serialize(_get_row(conn, org_id))
 
 
 def delete_impact(conn: Connection, org_id: int) -> dict:
     org = _get_row(conn, org_id)
-    n_contacts = conn.execute(
-        select(func.count()).where(contacts.c.organization_id == org_id)
-    ).scalar_one()
+    n_contacts = conn.execute(select(func.count()).where(contacts.c.organization_id == org_id)).scalar_one()
     n_deals = conn.execute(select(func.count()).where(deals.c.organization_id == org_id)).scalar_one()
     return {"name": org.name, "contacts": n_contacts, "deals": n_deals}
 
@@ -118,7 +111,5 @@ def delete_organization(conn: Connection, org_id: int) -> None:
     conn.execute(
         contacts.update().where(contacts.c.organization_id == org_id).values(organization_id=None, updated_at=now)
     )
-    conn.execute(
-        deals.update().where(deals.c.organization_id == org_id).values(organization_id=None, updated_at=now)
-    )
+    conn.execute(deals.update().where(deals.c.organization_id == org_id).values(organization_id=None, updated_at=now))
     conn.execute(delete(organizations).where(organizations.c.id == org_id))

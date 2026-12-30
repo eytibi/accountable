@@ -5,11 +5,11 @@ A relative path is resolved from the repo root, not the working directory.
 """
 
 import os
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import Connection, Engine, create_engine, event
+from sqlalchemy import Connection, Engine, Table, create_engine, event
 
 from app.core.tables import metadata
 
@@ -26,12 +26,10 @@ def database_path() -> Path:
 
 def make_engine(path: Path) -> Engine:
     path.parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(
-        f"sqlite:///{path}", connect_args={"timeout": 15, "check_same_thread": False}
-    )
+    engine = create_engine(f"sqlite:///{path}", connect_args={"timeout": 15, "check_same_thread": False})
 
     @event.listens_for(engine, "connect")
-    def _on_connect(dbapi_connection, _record):  # pragma: no cover - trivial
+    def _on_connect(dbapi_connection, _record):
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys = ON")
         cursor.execute("PRAGMA journal_mode = WAL")
@@ -61,7 +59,12 @@ def create_all(engine: Engine | None = None) -> None:
 
 
 @contextmanager
-def transaction() -> Iterator[Connection]:
+def transaction() -> Generator[Connection]:
     """One transaction, committed before the caller returns (R-DATA-1)."""
     with get_engine().begin() as conn:
         yield conn
+
+
+def insert_row(conn: Connection, table: Table, **values: object) -> int:
+    """Add a row and return its id."""
+    return conn.execute(table.insert().values(**values).returning(table.c.id)).scalar_one()

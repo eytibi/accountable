@@ -1,12 +1,11 @@
 """Delete rules: R-DEL-1 to R-DEL-4, concern 7."""
 
-from sqlalchemy import select
-
 from app.contacts import service as contact_service
 from app.core.tables import activities, contacts, deals
 from app.deals import service as deal_service
 from app.deals import stages
 from app.organizations import service as org_service
+from sqlalchemy import select
 
 
 def ids(conn, table, *where):

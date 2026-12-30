@@ -2,7 +2,7 @@ The MVP is built: every phase of `docs/changes/mvp/plan.md` is done and `npm tes
 
 ## How to run
 
-Needs Node 24 or later, and [uv](https://docs.astral.sh/uv/) (which fetches Python 3.12 itself).
+Needs Node 24 or later, and [uv](https://docs.astral.sh/uv/) (which fetches Python 3.12 itself). The checks also need [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`).
 
 ```
 npm install
@@ -13,6 +13,7 @@ The first start creates `data/accountable.db` and fills it with sample data. Cha
 
 - `npm run seed`: put the sample data back (works while the app runs; refresh the page).
 - `npm test`: Vitest, then pytest, then Playwright (installed Chrome). The Playwright run starts its own servers on ports 8001 and 5174 with its own database, `data/e2e.db`, so it doesn't touch your data.
+- `npm run check`: every check (formatting, lint, complexity, types, secrets) and then `npm test`. `npm run check:quick` leaves out Playwright. `npm run format` fixes the formatting.
 - `npx playwright install chrome` once, if Chrome isn't installed.
 
 ## Done
@@ -72,3 +73,4 @@ Fixed the three spec findings of the third review of `mvp` against `main` (`docs
 - 2026-12-23: Fixed flaky checks in `e2e/pipeline.spec.ts` that read the board before the deals had loaded, while the summary band still showed a dash (read as 0 or NaN): the totals before a refused move, the late count, and the card order after a reload and at the start of the in-column drag. `figures()` now waits for the band to show a number, and the order checks retry. The spec passed 240 of 240 runs (40 repeats). `npm test` passes.
 - 2026-12-30: Reorganized the docs for future changes. The MVP's intent and plan moved to `docs/changes/mvp/` (entries above use their old paths), and each later change gets its own folder there. `docs/spec.md` now describes the whole product as it stands, checked against the code, and is the authority. Its requirement IDs, section numbers and concern numbers are unchanged; R-GEN-7 (loading, error and not-found screens) is new. No code changed.
 - 2026-12-30: Added the coding standards in `docs/STANDARDS.md`. `AGENTS.md` points to them, and `docs/REVIEW.md` has a pass that checks changes against them. No code changed.
+- 2026-12-30: Added `npm run check`, `npm run check:quick` and `npm run format`, with at least 80% coverage now required by `npm test`. Fixed what they found, with no rule weakened or suppressed. `build` in `seed.py` is split into one function per step, with identical output for 500 dates. Table rows link to their record pages with real links, so they open in a new tab too. Enter on a deal's name on the pipeline board opens the deal; it used to pick the card up. New Vitest tests cover every page and form, taking the frontend from 34% to over 90%.

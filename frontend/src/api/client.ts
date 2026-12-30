@@ -29,7 +29,7 @@ export async function api<T>(path: string, options: { method?: Method; body?: un
     throw new ApiError(0, NETWORK_MESSAGE);
   }
   if (response.status === 204) return undefined as T;
-  let payload: unknown = null;
+  let payload: unknown;
   try {
     payload = await response.json();
   } catch {
@@ -52,9 +52,9 @@ export function errorMessage(error: unknown): string {
   return "Something went wrong";
 }
 
-export const get = <T,>(path: string) => api<T>(path);
-export const post = <T,>(path: string, body: unknown) => api<T>(path, { method: "POST", body });
-export const patch = <T,>(path: string, body: unknown) => api<T>(path, { method: "PATCH", body });
+export const get = <T>(path: string) => api<T>(path);
+export const post = <T>(path: string, body: unknown) => api<T>(path, { method: "POST", body });
+export const patch = <T>(path: string, body: unknown) => api<T>(path, { method: "PATCH", body });
 export const del = (path: string) => api<void>(path, { method: "DELETE" });
 
 /** A link to another record, as the API sends it. */

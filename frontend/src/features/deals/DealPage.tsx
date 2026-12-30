@@ -39,7 +39,14 @@ export function DealPage() {
     save.mutate(
       { id: deal.id, data: { stage } },
       {
-        onSuccess: () => toast.success(stage === "won" ? "Deal marked won" : stage === "lost" ? "Deal marked lost" : `Moved to ${stageName(stage)}`),
+        onSuccess: () =>
+          toast.success(
+            stage === "won"
+              ? "Deal marked won"
+              : stage === "lost"
+                ? "Deal marked lost"
+                : `Moved to ${stageName(stage)}`,
+          ),
         onError: (error) => toast.error(errorMessage(error)),
       },
     );
@@ -84,15 +91,21 @@ export function DealPage() {
                     <div className="figures">
                       <div>
                         <div className="l">Value</div>
-                        <div className="v" data-testid="deal-value">{formatMoney(deal.value)}</div>
+                        <div className="v" data-testid="deal-value">
+                          {formatMoney(deal.value)}
+                        </div>
                       </div>
                       <div>
                         <div className="l">Probability</div>
-                        <div className="v" data-testid="deal-probability">{deal.probability}%</div>
+                        <div className="v" data-testid="deal-probability">
+                          {deal.probability}%
+                        </div>
                       </div>
                       <div>
                         <div className="l">Expected revenue</div>
-                        <div className="v" data-testid="deal-expected">{formatMoney(deal.expected_revenue)}</div>
+                        <div className="v" data-testid="deal-expected">
+                          {formatMoney(deal.expected_revenue)}
+                        </div>
                       </div>
                     </div>
                     <dl className="details">
@@ -125,7 +138,13 @@ export function DealPage() {
                   <Panel title="Stage" labelledBy="stage-title">
                     <div className="stage-control" role="group" aria-label="Change stage">
                       {OPEN_STAGES.map((s) => (
-                        <button key={s} type="button" aria-pressed={deal.stage === s} disabled={save.isPending} onClick={() => changeStage(s)}>
+                        <button
+                          key={s}
+                          type="button"
+                          aria-pressed={deal.stage === s}
+                          disabled={save.isPending}
+                          onClick={() => changeStage(s)}
+                        >
                           {stageName(s)}
                         </button>
                       ))}
@@ -167,7 +186,11 @@ export function DealPage() {
                 </Panel>
               </div>
               <DealForm open={editing} onOpenChange={setEditing} deal={deal} />
-              <DeleteDeal target={deleting ? deal : null} onClose={() => setDeleting(false)} onDeleted={() => navigate("/deals")} />
+              <DeleteDeal
+                target={deleting ? deal : null}
+                onClose={() => setDeleting(false)}
+                onDeleted={() => navigate("/deals")}
+              />
               <LogActivityForm
                 open={logging !== null}
                 onOpenChange={(open) => !open && setLogging(null)}

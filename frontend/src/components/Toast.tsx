@@ -25,10 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     window.setTimeout(() => setItems((list) => list.filter((t) => t.id !== id)), kind === "error" ? 6000 : 3000);
   }, []);
 
-  const api = useMemo<ToastApi>(
-    () => ({ success: (m) => push("success", m), error: (m) => push("error", m) }),
-    [push],
-  );
+  const api = useMemo<ToastApi>(() => ({ success: (m) => push("success", m), error: (m) => push("error", m) }), [push]);
 
   return (
     <ToastContext.Provider value={api}>
@@ -36,7 +33,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toasts" role="status" aria-live="polite">
         {items.map((t) => (
           <div key={t.id} className={`toast${t.kind === "error" ? " toast-error" : ""}`} data-kind={t.kind}>
-            {t.kind === "error" ? <AlertTriangle size={16} aria-hidden /> : <CheckCircle2 size={16} className="icon-ok" aria-hidden />}
+            {t.kind === "error" ? (
+              <AlertTriangle size={16} aria-hidden />
+            ) : (
+              <CheckCircle2 size={16} className="icon-ok" aria-hidden />
+            )}
             {t.message}
           </div>
         ))}

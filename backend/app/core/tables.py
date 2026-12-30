@@ -107,7 +107,5 @@ activities = Table(
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
     CheckConstraint(_in("type", ACTIVITY_TYPES), name="activity_type"),
-    CheckConstraint(
-        "contact_id IS NOT NULL OR deal_id IS NOT NULL", name="activity_link"
-    ),
+    CheckConstraint("contact_id IS NOT NULL OR deal_id IS NOT NULL", name="activity_link"),
 )

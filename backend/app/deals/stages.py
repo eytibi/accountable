@@ -156,16 +156,10 @@ def apply_stage_change(
     )
 
     if new_stage == "won" and deal["main_contact_id"] is not None:
-        contact = (
-            conn.execute(select(contacts).where(contacts.c.id == deal["main_contact_id"]))
-            .mappings()
-            .one()
-        )
+        contact = conn.execute(select(contacts).where(contacts.c.id == deal["main_contact_id"])).mappings().one()
         if contact["status"] != "customer":
             conn.execute(
-                contacts.update()
-                .where(contacts.c.id == contact["id"])
-                .values(status="customer", updated_at=now)
+                contacts.update().where(contacts.c.id == contact["id"]).values(status="customer", updated_at=now)
             )
             conn.execute(
                 activities.insert().values(
@@ -235,15 +229,13 @@ def position_between(
     def compute(col: dict[int, float]) -> float | None:
         above = col[after_id] if after_id is not None else None
         below = col[before_id] if before_id is not None else None
-        if above is None and below is None:
-            return (min(col.values()) - POSITION_STEP) if col else 0.0
-        if above is None:
+        if above is not None and below is not None:
+            return None if below - above < MIN_GAP * 2 else (above + below) / 2
+        if below is not None:
             return below - POSITION_STEP
-        if below is None:
+        if above is not None:
             return above + POSITION_STEP
-        if below - above < MIN_GAP * 2:
-            return None
-        return (above + below) / 2
+        return (min(col.values()) - POSITION_STEP) if col else 0.0
 
     result = compute(column)
     if result is None:

@@ -18,17 +18,36 @@ export const contactSchema = z.object({
 });
 
 export type ContactValues = z.infer<typeof contactSchema>;
-export const CONTACT_FIELDS = ["first_name", "last_name", "email", "phone", "job_title", "organization_id", "status"] as const;
+export const CONTACT_FIELDS = [
+  "first_name",
+  "last_name",
+  "email",
+  "phone",
+  "job_title",
+  "organization_id",
+  "status",
+] as const;
+
+const NEW_CONTACT: ContactValues = {
+  first_name: "",
+  last_name: "",
+  email: "",
+  phone: "",
+  job_title: "",
+  organization_id: "",
+  status: "lead",
+};
 
 export function contactValues(contact?: Contact | null, defaults: Partial<ContactValues> = {}): ContactValues {
+  if (!contact) return { ...NEW_CONTACT, ...defaults };
   return {
-    first_name: contact?.first_name ?? "",
-    last_name: contact?.last_name ?? "",
-    email: contact?.email ?? "",
-    phone: contact?.phone ?? "",
-    job_title: contact?.job_title ?? "",
-    organization_id: contact?.organization ? String(contact.organization.id) : "",
-    status: contact?.status ?? "lead",
+    first_name: contact.first_name,
+    last_name: contact.last_name,
+    email: contact.email ?? "",
+    phone: contact.phone ?? "",
+    job_title: contact.job_title ?? "",
+    organization_id: contact.organization ? String(contact.organization.id) : "",
+    status: contact.status,
     ...defaults,
   };
 }

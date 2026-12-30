@@ -2,7 +2,10 @@
 
 
 def test_crud(client):
-    created = client.post("/api/organizations", json={"name": "  Northwind Traders ", "website": "northwind.com", "industry": "Retail", "notes": "Big"})
+    created = client.post(
+        "/api/organizations",
+        json={"name": "  Northwind Traders ", "website": "northwind.com", "industry": "Retail", "notes": "Big"},
+    )
     assert created.status_code == 201, created.text
     org = created.json()
     assert org["name"] == "Northwind Traders"
@@ -11,7 +14,9 @@ def test_crud(client):
     listed = client.get("/api/organizations").json()
     assert [o["name"] for o in listed] == ["Northwind Traders"]
 
-    updated = client.patch(f"/api/organizations/{org['id']}", json={"notes": "Bigger", "website": "http://nw.example.com/x"})
+    updated = client.patch(
+        f"/api/organizations/{org['id']}", json={"notes": "Bigger", "website": "http://nw.example.com/x"}
+    )
     assert updated.status_code == 200
     assert updated.json()["notes"] == "Bigger"
     assert updated.json()["website"] == "http://nw.example.com/x"
@@ -34,7 +39,11 @@ def test_list_counts_and_open_value(client, make, conn):
     assert rows["Acme"]["contact_count"] == 2
     assert rows["Acme"]["open_deal_count"] == 2
     assert rows["Acme"]["open_value"] == 35_000
-    assert (rows["Empty Co"]["contact_count"], rows["Empty Co"]["open_deal_count"], rows["Empty Co"]["open_value"]) == (0, 0, 0)
+    assert (rows["Empty Co"]["contact_count"], rows["Empty Co"]["open_deal_count"], rows["Empty Co"]["open_value"]) == (
+        0,
+        0,
+        0,
+    )
 
 
 def test_detail_has_contacts_and_deals(client, make, conn):
@@ -68,7 +77,11 @@ def test_name_cannot_be_emptied(client):
 def test_delete_impact(client):
     org = client.post("/api/organizations", json={"name": "Acme"}).json()
     client.post("/api/contacts", json={"first_name": "A", "last_name": "B", "organization_id": org["id"]})
-    assert client.get(f"/api/organizations/{org['id']}/delete-impact").json() == {"name": "Acme", "contacts": 1, "deals": 0}
+    assert client.get(f"/api/organizations/{org['id']}/delete-impact").json() == {
+        "name": "Acme",
+        "contacts": 1,
+        "deals": 0,
+    }
 
 
 def test_text_fields_refuse_other_types(client):

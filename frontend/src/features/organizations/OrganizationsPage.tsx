@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router";
 import { DataTable, type Column } from "../../components/DataTable/DataTable";
 import { defaultOrders } from "../../components/DataTable/table";
 import { PageHeader } from "../../components/PageHeader";
@@ -15,7 +14,12 @@ export function websiteLabel(url: string) {
 
 const columns: Column<OrganizationRow>[] = [
   { id: "name", header: "Name", value: (o) => o.name },
-  { id: "industry", header: "Industry", value: (o) => o.industry, cell: (o) => o.industry ?? <span className="muted">—</span> },
+  {
+    id: "industry",
+    header: "Industry",
+    value: (o) => o.industry,
+    cell: (o) => o.industry ?? <span className="muted">—</span>,
+  },
   {
     id: "website",
     header: "Website",
@@ -31,12 +35,17 @@ const columns: Column<OrganizationRow>[] = [
   },
   { id: "contacts", header: "Contacts", value: (o) => o.contact_count, numeric: true },
   { id: "open_deals", header: "Open deals", value: (o) => o.open_deal_count, numeric: true },
-  { id: "open_value", header: "Open pipeline", value: (o) => o.open_value, numeric: true, cell: (o) => formatMoney(o.open_value) },
+  {
+    id: "open_value",
+    header: "Open pipeline",
+    value: (o) => o.open_value,
+    numeric: true,
+    cell: (o) => formatMoney(o.open_value),
+  },
 ];
 
 export function OrganizationsPage() {
   const query = useOrganizations();
-  const navigate = useNavigate();
   const [editing, setEditing] = useState<OrganizationRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<OrganizationRow | null>(null);
   const rows = useMemo(() => query.data ?? [], [query.data]);
@@ -52,7 +61,7 @@ export function OrganizationsPage() {
             columns={columns}
             defaultOrder={defaultOrders.byName}
             rowName={(o) => o.name}
-            onOpen={(o) => navigate(`/organizations/${o.id}`)}
+            rowHref={(o) => `/organizations/${o.id}`}
             onEdit={setEditing}
             onDelete={setDeleting}
             onAdd={() => setEditing("new")}

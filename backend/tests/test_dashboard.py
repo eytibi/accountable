@@ -3,7 +3,6 @@
 from datetime import date, datetime
 
 import pytest
-
 from app.core.tables import deals
 from app.dashboard.service import dashboard
 
@@ -11,7 +10,13 @@ from app.dashboard.service import dashboard
 @pytest.fixture
 def figures(conn, make):
     d = date
-    won = [(30_000, d(2026, 12, 5)), (12_000, d(2026, 12, 12)), (20_000, d(2026, 11, 10)), (5_000, d(2026, 7, 3)), (7_000, d(2026, 6, 30))]
+    won = [
+        (30_000, d(2026, 12, 5)),
+        (12_000, d(2026, 12, 12)),
+        (20_000, d(2026, 11, 10)),
+        (5_000, d(2026, 7, 3)),
+        (7_000, d(2026, 6, 30)),
+    ]
     for value, closed in won:
         make.deal(stage="won", value=value, close_date=closed)
     lost_oct = make.deal(stage="lost", value=9_000, close_date=d(2026, 10, 1))
@@ -24,8 +29,21 @@ def figures(conn, make):
     make.deal(stage="new", value=1_000, close_date=d(2027, 4, 2))  # past the forecast
 
     person = make.contact()
-    for due, done in [(d(2026, 12, 10), False), (d(2026, 12, 17), False), (d(2026, 12, 18), False), (d(2026, 12, 25), False), (d(2026, 12, 26), False), (d(2026, 12, 1), True)]:
-        make.activity(contact_id=person["id"], description=f"Follow up {due}", follow_up_date=due, done=done, occurred_at=datetime(2026, 11, 1, 9))
+    for due, done in [
+        (d(2026, 12, 10), False),
+        (d(2026, 12, 17), False),
+        (d(2026, 12, 18), False),
+        (d(2026, 12, 25), False),
+        (d(2026, 12, 26), False),
+        (d(2026, 12, 1), True),
+    ]:
+        make.activity(
+            contact_id=person["id"],
+            description=f"Follow up {due}",
+            follow_up_date=due,
+            done=done,
+            occurred_at=datetime(2026, 11, 1, 9),
+        )
     for day in range(1, 13):
         make.activity(contact_id=person["id"], description=f"Recent {day}", occurred_at=datetime(2026, 12, day, 12))
     make.activity(contact_id=person["id"], description="In the future", occurred_at=datetime(2026, 12, 20, 9))

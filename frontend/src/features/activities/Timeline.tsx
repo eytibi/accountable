@@ -51,10 +51,20 @@ export function Timeline({
               </time>
               {!a.system && (
                 <div className="tl-actions">
-                  <button type="button" className="btn btn-ghost" aria-label={`Edit ${activityLabel(a.type).toLowerCase()}: ${a.description}`} onClick={() => onEdit(a)}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    aria-label={`Edit ${activityLabel(a.type).toLowerCase()}: ${a.description}`}
+                    onClick={() => onEdit(a)}
+                  >
                     <Pencil size={15} aria-hidden />
                   </button>
-                  <button type="button" className="btn btn-ghost" aria-label={`Delete ${activityLabel(a.type).toLowerCase()}: ${a.description}`} onClick={() => onDelete(a)}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    aria-label={`Delete ${activityLabel(a.type).toLowerCase()}: ${a.description}`}
+                    onClick={() => onDelete(a)}
+                  >
                     <Trash2 size={15} aria-hidden />
                   </button>
                 </div>

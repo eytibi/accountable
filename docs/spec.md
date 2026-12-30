@@ -172,7 +172,8 @@ accountable/
 │       ├── lib/          money/date formatting, stage metadata, form helpers
 │       └── styles/       tokens.css, global.css, fonts.ts
 ├── e2e/                  Playwright Test specs and fixtures
-├── scripts/              test-all.mjs, run by `npm test`
+├── eslint.config.mjs     frontend lint rules
+├── scripts/              test-all.mjs, run by `npm test`; check.mjs, run by `npm run check`
 └── data/                 accountable.db (git-ignored)
 ```
 
@@ -204,7 +205,9 @@ accountable/
 
 - `dev`: runs `dev:api` (Uvicorn on 8000, with reload) and `dev:web` (Vite) with `concurrently --kill-others`, so stopping one stops both.
 - `seed`: `uv run python -m app.seed`
-- `test`: `node scripts/test-all.mjs`, which runs `test:frontend` (TypeScript check, then Vitest), `test:backend` (pytest) and `test:e2e` (Playwright) in turn. It runs every suite even when an earlier one fails, prints a pass or fail summary, and exits non-zero if any suite failed (R-RUN-5). Playwright's `webServer` starts both servers with the test database.
+- `test`: `node scripts/test-all.mjs`, which runs `test:frontend` (TypeScript check, then Vitest), `test:backend` (pytest), both with at least 80% coverage, and `test:e2e` (Playwright) in turn. It runs every suite even when an earlier one fails, prints a pass or fail summary, and exits non-zero if any suite failed (R-RUN-5). Playwright's `webServer` starts both servers with the test database.
+- `check`: `node scripts/check.mjs`, which runs the formatting, lint, complexity, type and secret checks, then every test suite, in the same way as `test`. `check:quick` leaves out the end-to-end tests.
+- `format`: fixes the formatting with Prettier and ruff.
 
 `app` is importable from anywhere because uv installs `backend/app` as the project's own package (`uv_build` with `module-root = "backend"`), so uvicorn, pytest and `python -m` need no path settings.
 
@@ -366,7 +369,7 @@ The sample data makes every screen look alive the first time the app starts. The
 ### 2.7 Testing
 
 - **pytest** (`backend/tests/`): stage rules (probability reset, the manual probability kept, close date on Won or Lost, customer promotion and its timeline entry, furthest stage), card positions, delete rules for each record type, late detection, expected revenue, the dashboard figures against a small fixture, the seed's counts and invariants, startup and persistence, API validation, and odd values sent to every endpoint. Each test has a temporary database.
-- **Vitest** (`frontend/src/**/*.test.ts(x)`): money and date formatting, stage metadata, contrast, the optimistic pipeline moves and totals, table search and sort helpers, the API client, the delete dialog, the deal form, the revenue chart's points and labels, and form schemas.
+- **Vitest** (`frontend/src/**/*.test.ts(x)`): money and date formatting, stage metadata, contrast, the optimistic pipeline moves and totals, table search and sort helpers, the API client, the delete dialog, the deal form, the revenue chart's points and labels, form schemas, and every page and form against a stand-in for the API, including failed loads and saves.
 - **Playwright** (`e2e/`, installed Chrome, `channel: "chrome"`):
   - the app opens on the dashboard, and every section has sample data.
   - the dashboard's figures match the API, and its charts, funnel and Today panel are there.

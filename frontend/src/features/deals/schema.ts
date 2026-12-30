@@ -32,7 +32,15 @@ export function dealSchema(mode: "add" | "edit") {
 }
 
 export type DealValues = z.infer<ReturnType<typeof dealSchema>>;
-export const DEAL_FIELDS = ["name", "organization_id", "main_contact_id", "stage", "value", "probability", "close_date"] as const;
+export const DEAL_FIELDS = [
+  "name",
+  "organization_id",
+  "main_contact_id",
+  "stage",
+  "value",
+  "probability",
+  "close_date",
+] as const;
 
 export function dealValues(deal?: Deal | null, defaults: Partial<DealValues> = {}): DealValues {
   return {

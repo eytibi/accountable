@@ -4,7 +4,15 @@ import { useToast } from "../../components/Toast";
 import { useDealDeleteImpact, useDeleteDeal } from "./api";
 
 /** The delete dialog for a deal, with its counts (R-DEL-1, R-DEL-4). */
-export function DeleteDeal({ target, onClose, onDeleted }: { target: Ref | null; onClose: () => void; onDeleted?: () => void }) {
+export function DeleteDeal({
+  target,
+  onClose,
+  onDeleted,
+}: {
+  target: Ref | null;
+  onClose: () => void;
+  onDeleted?: () => void;
+}) {
   const remove = useDeleteDeal();
   const toast = useToast();
   // Stop asking for the counts once Delete is pressed: the record is about to go.

@@ -1,18 +1,14 @@
 """Card positions: R-PIPE-3 and R-PIPE-5."""
 
-from sqlalchemy import select
+from itertools import pairwise
 
 from app.core.tables import deals
 from app.deals import stages
+from sqlalchemy import select
 
 
 def column(conn, stage):
-    return [
-        r.id
-        for r in conn.execute(
-            select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position)
-        )
-    ]
+    return [r.id for r in conn.execute(select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position))]
 
 
 def place(conn, deal_id, stage, **neighbours):
@@ -29,7 +25,8 @@ def test_new_deal_goes_on_top(conn, make):
 
 
 def test_drop_between_two_cards_gets_the_midpoint(conn, make):
-    a, b, c = (make.deal(stage="qualified") for _ in range(3))
+    for _ in range(3):
+        make.deal(stage="qualified")
     top, middle, bottom = column(conn, "qualified")
     pos = {r.id: r.position for r in conn.execute(select(deals.c.id, deals.c.position))}
     mover = make.deal(stage="new")
@@ -39,7 +36,8 @@ def test_drop_between_two_cards_gets_the_midpoint(conn, make):
 
 
 def test_drop_at_top_and_bottom(conn, make):
-    a, b = make.deal(stage="proposal"), make.deal(stage="proposal")
+    for _ in range(2):
+        make.deal(stage="proposal")
     top, bottom = column(conn, "proposal")
     x = make.deal(stage="new")
     y = make.deal(stage="new")
@@ -55,14 +53,16 @@ def test_drop_into_empty_column(conn, make):
 
 
 def test_move_within_own_column(conn, make):
-    a, b, c = (make.deal(stage="new") for _ in range(3))
+    for _ in range(3):
+        make.deal(stage="new")
     top, middle, bottom = column(conn, "new")
     place(conn, top, "new", after_id=bottom)
     assert column(conn, "new") == [middle, bottom, top]
 
 
 def test_renumbers_when_gap_too_small_and_keeps_order(conn, make):
-    a, b, c = (make.deal(stage="new") for _ in range(3))
+    for _ in range(3):
+        make.deal(stage="new")
     top, middle, bottom = column(conn, "new")
     # Squeeze the first two together.
     conn.execute(deals.update().where(deals.c.id == top).values(position=1.0))
@@ -71,13 +71,17 @@ def test_renumbers_when_gap_too_small_and_keeps_order(conn, make):
     mover = make.deal(stage="qualified")
     place(conn, mover["id"], "new", after_id=top, before_id=middle)
     assert column(conn, "new") == [top, mover["id"], middle, bottom]
-    positions = [r.position for r in conn.execute(select(deals.c.position).where(deals.c.stage == "new").order_by(deals.c.position))]
-    gaps = [b - a for a, b in zip(positions, positions[1:])]
+    positions = [
+        r.position
+        for r in conn.execute(select(deals.c.position).where(deals.c.stage == "new").order_by(deals.c.position))
+    ]
+    gaps = [b - a for a, b in pairwise(positions)]
     assert min(gaps) > 100
 
 
 def test_many_drops_in_the_same_gap_stay_ordered(conn, make):
-    a, b = make.deal(stage="new"), make.deal(stage="new")
+    for _ in range(2):
+        make.deal(stage="new")
     top, bottom = column(conn, "new")
     movers = [make.deal(stage="won")["id"] for _ in range(60)]
     below = bottom

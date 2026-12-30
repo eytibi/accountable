@@ -143,7 +143,11 @@ export function OrganizationPage() {
                 onOpenChange={(open) => !open && setAdding(null)}
                 defaults={{ organization_id: String(org.id) }}
               />
-              <DealForm open={adding === "deal"} onOpenChange={(open) => !open && setAdding(null)} defaults={{ organization_id: String(org.id) }} />
+              <DealForm
+                open={adding === "deal"}
+                onOpenChange={(open) => !open && setAdding(null)}
+                defaults={{ organization_id: String(org.id) }}
+              />
             </>
           )
         }

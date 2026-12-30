@@ -7,7 +7,13 @@ import { useToast } from "../../components/Toast";
 import { applyServerErrors } from "../../lib/forms";
 import { INDUSTRIES } from "../../lib/stages";
 import { useSaveOrganization, type Organization } from "./api";
-import { ORGANIZATION_FIELDS, organizationSchema, organizationValues, toOrganizationInput, type OrganizationValues } from "./schema";
+import {
+  ORGANIZATION_FIELDS,
+  organizationSchema,
+  organizationValues,
+  toOrganizationInput,
+  type OrganizationValues,
+} from "./schema";
 
 export function OrganizationForm({
   open,

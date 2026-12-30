@@ -20,6 +20,9 @@ describe("formatMoneyShort", () => {
     expect(formatMoneyShort(72_300)).toEqual({ short: "$72.3k", full: "$72,300" });
     expect(formatMoneyShort(486_000)).toEqual({ short: "$486k", full: "$486,000" });
   });
+  test("a fall keeps its sign", () => {
+    expect(formatMoneyShort(-72_300)).toEqual({ short: "-$72.3k", full: "-$72,300" });
+  });
   test("small figures stay in full", () => {
     expect(formatMoneyShort(0).short).toBe("$0");
     expect(formatMoneyShort(9_500).short).toBe("$9,500");

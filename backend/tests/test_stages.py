@@ -3,13 +3,12 @@
 from datetime import date
 
 import pytest
-from sqlalchemy import select
-
 from app.core.tables import activities, contacts
 from app.deals import stages
 from app.deals.schemas import DealUpdate
 from app.deals.service import get_deal, update_deal
 from conftest import TODAY
+from sqlalchemy import select
 
 
 @pytest.mark.parametrize(
@@ -25,9 +24,11 @@ def test_new_deal_can_set_its_own_probability(make):
 
 
 def stage_changes(conn, deal_id):
-    return conn.execute(
-        select(activities).where(activities.c.deal_id == deal_id, activities.c.type == "stage_change")
-    ).mappings().all()
+    return (
+        conn.execute(select(activities).where(activities.c.deal_id == deal_id, activities.c.type == "stage_change"))
+        .mappings()
+        .all()
+    )
 
 
 def test_stage_change_resets_probability_and_logs_it(conn, make):
@@ -105,9 +106,7 @@ def test_won_promotes_main_contact_with_timeline_entry(conn, make):
     assert effects.promoted_contact_id == person["id"]
     status = conn.execute(select(contacts.c.status).where(contacts.c.id == person["id"])).scalar_one()
     assert status == "customer"
-    [entry] = conn.execute(
-        select(activities).where(activities.c.type == "status_change")
-    ).mappings().all()
+    [entry] = conn.execute(select(activities).where(activities.c.type == "status_change")).mappings().all()
     assert entry["contact_id"] == person["id"]
     assert entry["deal_id"] is None
     assert entry["description"] == "Became a customer when Acme renewal was won"

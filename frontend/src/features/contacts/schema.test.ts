@@ -1,7 +1,15 @@
 import { expect, test } from "vitest";
 import { contactSchema, toContactInput } from "./schema";
 
-const good = { first_name: "Priya", last_name: "Raman", email: "", phone: "", job_title: "", organization_id: "", status: "lead" };
+const good = {
+  first_name: "Priya",
+  last_name: "Raman",
+  email: "",
+  phone: "",
+  job_title: "",
+  organization_id: "",
+  status: "lead",
+};
 
 function errors(values: Record<string, string>) {
   const result = contactSchema.safeParse({ ...good, ...values });
@@ -14,7 +22,10 @@ test("accepts good input; organization and email are optional", () => {
 });
 
 test("messages by field", () => {
-  expect(errors({ first_name: "", last_name: " " })).toEqual({ first_name: "Enter a first name", last_name: "Enter a last name" });
+  expect(errors({ first_name: "", last_name: " " })).toEqual({
+    first_name: "Enter a first name",
+    last_name: "Enter a last name",
+  });
   expect(errors({ email: "priya@" })).toEqual({ email: "Enter a valid email address" });
   expect(errors({ status: "vip" })).toEqual({ status: "Choose a status" });
 });

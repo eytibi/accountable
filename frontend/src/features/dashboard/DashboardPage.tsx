@@ -60,7 +60,11 @@ export function DashboardPage() {
                     />
                   }
                 >
-                  <div role="img" aria-label="Line chart of revenue won per month for the last 6 months, then expected revenue for the rest of this month and the next 3" data-testid="revenue-chart">
+                  <div
+                    role="img"
+                    aria-label="Line chart of revenue won per month for the last 6 months, then expected revenue for the rest of this month and the next 3"
+                    data-testid="revenue-chart"
+                  >
                     <RevenueChart dashboard={d} />
                   </div>
                 </Panel>
@@ -77,11 +81,16 @@ export function DashboardPage() {
                       />
                     }
                   >
-                    <div role="img" aria-label="Bar chart of deals won above the line and lost below, per month" data-testid="wonlost-chart">
+                    <div
+                      role="img"
+                      aria-label="Bar chart of deals won above the line and lost below, per month"
+                      data-testid="wonlost-chart"
+                    >
                       <WonLostChart monthly={d.monthly} />
                     </div>
                     <p className="chart-foot mono">
-                      {d.monthly.reduce((s, m) => s + m.won_count, 0)} won, {d.monthly.reduce((s, m) => s + m.lost_count, 0)} lost
+                      {d.monthly.reduce((s, m) => s + m.won_count, 0)} won,{" "}
+                      {d.monthly.reduce((s, m) => s + m.lost_count, 0)} lost
                     </p>
                   </Panel>
                   <Panel title="Pipeline funnel" hint="Value that reached each stage" labelledBy="funnel-title">

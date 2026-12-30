@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useForm } from "react-hook-form";
 import { Field } from "../../components/Field";
 import { SidePanel } from "../../components/SidePanel";
@@ -41,18 +41,27 @@ export function LogActivityForm({
   const defaults = (): Partial<ActivityValues> =>
     context.kind === "contact"
       ? { contact_id: String(context.id), deal_id: "", occurred_at: nowLocalInput() }
-      : { deal_id: String(context.id), contact_id: context.mainContactId ? String(context.mainContactId) : "", occurred_at: nowLocalInput() };
+      : {
+          deal_id: String(context.id),
+          contact_id: context.mainContactId ? String(context.mainContactId) : "",
+          occurred_at: nowLocalInput(),
+        };
 
-  const form = useForm<ActivityValues>({ resolver: zodResolver(activitySchema), mode: "onTouched", defaultValues: activityValues(activity, defaults()) });
+  const form = useForm<ActivityValues>({
+    resolver: zodResolver(activitySchema),
+    mode: "onTouched",
+    defaultValues: activityValues(activity, defaults()),
+  });
   const { register, formState, reset, setError } = form;
   const errors = formState.errors;
   useReapplyWhenLoaded(form, ["contact_id"], contacts.data);
   useReapplyWhenLoaded(form, ["deal_id"], deals.data);
 
+  // An effect event, because callers pass a new `context` object on every render.
+  const resetValues = useEffectEvent(() => reset(activityValues(activity, defaults())));
   useEffect(() => {
-    if (open) reset(activityValues(activity, defaults()));
-    // defaults() depends only on context, which is stable while the form is open
-  }, [open, activity, reset]);
+    if (open) resetValues();
+  }, [open, activity]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
@@ -97,7 +106,9 @@ export function LogActivityForm({
           <option value="">No contact</option>
           {(() => {
             const all = [...(contacts.data ?? [])].sort((a, b) => a.name.localeCompare(b.name));
-            const atOrg = all.filter((c) => context.organizationId !== null && c.organization?.id === context.organizationId);
+            const atOrg = all.filter(
+              (c) => context.organizationId !== null && c.organization?.id === context.organizationId,
+            );
             const others = all.filter((c) => !atOrg.includes(c));
             return (
               <>
@@ -156,7 +167,12 @@ export function LogActivityForm({
       <Field label="When it happened" error={errors.occurred_at?.message}>
         <input className="input mono" type="datetime-local" {...register("occurred_at")} />
       </Field>
-      <Field label="Follow-up date" optional error={errors.follow_up_date?.message} hint="It shows on the dashboard until it's marked done.">
+      <Field
+        label="Follow-up date"
+        optional
+        error={errors.follow_up_date?.message}
+        hint="It shows on the dashboard until it's marked done."
+      >
         <input className="input mono" type="date" {...register("follow_up_date")} />
       </Field>
       {linkField}

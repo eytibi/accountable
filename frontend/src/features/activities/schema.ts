@@ -12,12 +12,25 @@ export const activitySchema = z
     contact_id: z.string(),
     deal_id: z.string(),
   })
-  .refine((v) => v.contact_id !== "" || v.deal_id !== "", { path: ["contact_id"], message: "Link it to a contact or a deal" });
+  .refine((v) => v.contact_id !== "" || v.deal_id !== "", {
+    path: ["contact_id"],
+    message: "Link it to a contact or a deal",
+  });
 
 export type ActivityValues = z.infer<typeof activitySchema>;
-export const ACTIVITY_FIELDS = ["type", "description", "occurred_at", "follow_up_date", "contact_id", "deal_id"] as const;
+export const ACTIVITY_FIELDS = [
+  "type",
+  "description",
+  "occurred_at",
+  "follow_up_date",
+  "contact_id",
+  "deal_id",
+] as const;
 
-export function activityValues(activity: Activity | null | undefined, defaults: Partial<ActivityValues>): ActivityValues {
+export function activityValues(
+  activity: Activity | null | undefined,
+  defaults: Partial<ActivityValues>,
+): ActivityValues {
   return {
     type: (activity && !activity.system ? activity.type : "call") as UserActivityType,
     description: activity?.description ?? "",

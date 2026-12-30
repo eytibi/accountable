@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useForm } from "react-hook-form";
 import { Field } from "../../components/Field";
 import { SidePanel } from "../../components/SidePanel";
@@ -33,9 +33,11 @@ export function ContactForm({
   const errors = formState.errors;
   useReapplyWhenLoaded(form, ["organization_id"], organizations.data);
 
+  // An effect event, because callers pass a new `defaults` object on every render.
+  const resetValues = useEffectEvent(() => reset(contactValues(contact, defaults)));
   useEffect(() => {
-    if (open) reset(contactValues(contact, defaults));
-  }, [open, contact, reset]);
+    if (open) resetValues();
+  }, [open, contact]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
@@ -54,7 +56,11 @@ export function ContactForm({
       open={open}
       onOpenChange={onOpenChange}
       title={contact ? "Edit contact" : "Add contact"}
-      description={contact ? `Change the details of ${contact.name}.` : "A person you deal with: a lead, a qualified contact or a customer."}
+      description={
+        contact
+          ? `Change the details of ${contact.name}.`
+          : "A person you deal with: a lead, a qualified contact or a customer."
+      }
       onSubmit={onSubmit}
       saving={formState.isSubmitting}
     >

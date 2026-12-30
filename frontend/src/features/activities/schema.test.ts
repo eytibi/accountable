@@ -1,7 +1,14 @@
 import { expect, test } from "vitest";
 import { activitySchema, toActivityInput } from "./schema";
 
-const good = { type: "call", description: "Talked pricing", occurred_at: "2026-12-18T10:15", follow_up_date: "", contact_id: "3", deal_id: "" };
+const good = {
+  type: "call",
+  description: "Talked pricing",
+  occurred_at: "2026-12-18T10:15",
+  follow_up_date: "",
+  contact_id: "3",
+  deal_id: "",
+};
 
 function errors(values: Record<string, string>) {
   const result = activitySchema.safeParse({ ...good, ...values });

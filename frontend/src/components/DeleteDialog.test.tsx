@@ -10,7 +10,9 @@ test("organization: counts of contacts and deals kept", () => {
   expect(deleteMessage({ kind: "organization", name: "X", contacts: 1, deals: 0 })).toEqual([
     "Its 1 contact will be kept, with no organization.",
   ]);
-  expect(deleteMessage({ kind: "organization", name: "X", contacts: 0, deals: 0 })).toEqual(["It has no contacts or deals."]);
+  expect(deleteMessage({ kind: "organization", name: "X", contacts: 0, deals: 0 })).toEqual([
+    "It has no contacts or deals.",
+  ]);
 });
 
 test("contact: deals kept, contact-only activities deleted, shared ones kept", () => {

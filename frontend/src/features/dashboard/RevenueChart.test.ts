@@ -28,7 +28,10 @@ test("the dashed line starts where this month is expected to finish (R-DASH-2)",
 });
 
 test("with nothing left to close this month, the two lines meet", () => {
-  const points = revenuePoints({ monthly, forecast: [{ ...forecast[0], expected_revenue: 0, count: 0 }, ...forecast.slice(1)] });
+  const points = revenuePoints({
+    monthly,
+    forecast: [{ ...forecast[0], expected_revenue: 0, count: 0 }, ...forecast.slice(1)],
+  });
   expect(points[5]).toMatchObject({ won: 6_000, expected: 6_000, pending: 0 });
 });
 
@@ -47,6 +50,9 @@ test("labels: this month's won and expected finish, and next month's expected (s
 });
 
 test("no expected-finish label when nothing is left to close this month", () => {
-  const points = revenuePoints({ monthly, forecast: [{ ...forecast[0], expected_revenue: 0, count: 0 }, ...forecast.slice(1)] });
+  const points = revenuePoints({
+    monthly,
+    forecast: [{ ...forecast[0], expected_revenue: 0, count: 0 }, ...forecast.slice(1)],
+  });
   expect(points.map((p) => labelPlace(p, "expected", "2026-12", "2027-01")).filter(Boolean)).toEqual(["next"]);
 });

@@ -4,7 +4,15 @@ import { useToast } from "../../components/Toast";
 import { useDeleteOrganization, useOrganizationDeleteImpact } from "./api";
 
 /** The delete dialog for an organization, with its counts (R-DEL-1, R-DEL-2). */
-export function DeleteOrganization({ target, onClose, onDeleted }: { target: Ref | null; onClose: () => void; onDeleted?: () => void }) {
+export function DeleteOrganization({
+  target,
+  onClose,
+  onDeleted,
+}: {
+  target: Ref | null;
+  onClose: () => void;
+  onDeleted?: () => void;
+}) {
   const remove = useDeleteOrganization();
   const toast = useToast();
   // Stop asking for the counts once Delete is pressed: the record is about to go.

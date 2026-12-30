@@ -13,7 +13,7 @@ import {
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { OPEN_STAGES, stageName, type StageKey } from "../../lib/stages";
 import type { Deal } from "../deals/api";
@@ -23,6 +23,12 @@ import { CardBody } from "./DealCard";
 import { useMoveDeal } from "./useMoveDeal";
 
 const COLUMN_PREFIX = "column:";
+
+interface Drag {
+  id: number;
+  start: Columns;
+  columns: Columns;
+}
 
 /** Left and right go to the next column; Won and Lost are stacked, so both sit right of Negotiation. */
 const ROW: StageKey[] = [...OPEN_STAGES, "won"];
@@ -39,19 +45,19 @@ function sideways(stage: StageKey, direction: "left" | "right"): StageKey | unde
 export function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageKey) => void }) {
   const navigate = useNavigate();
   const move = useMoveDeal();
-  const [columns, setColumns] = useState<Columns>(() => toColumns(deals));
-  const [activeId, setActiveId] = useState<number | null>(null);
-  const before = useRef<Columns | null>(null);
+  const [drag, setDrag] = useState<Drag | null>(null);
   const dragged = useRef(false);
 
   // Follow the data, except mid-drag, when the board shows where the card would land.
-  useEffect(() => {
-    if (activeId === null) setColumns(toColumns(deals));
-  }, [deals, activeId]);
+  const saved = useMemo(() => toColumns(deals), [deals]);
+  const columns = drag?.columns ?? saved;
+  const activeId = drag?.id ?? null;
 
   const byId = useMemo(() => new Map(deals.map((d) => [d.id, d])), [deals]);
   const columnsRef = useRef(columns);
-  columnsRef.current = columns;
+  useLayoutEffect(() => {
+    columnsRef.current = columns;
+  }, [columns]);
   // Up and down move within a column; left and right jump to the next column (R-GEN-6).
   const coordinateGetter = useMemo<KeyboardCoordinateGetter>(
     () => (event, args) => {
@@ -78,60 +84,57 @@ export function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageKey
   }
 
   function onDragStart({ active }: DragStartEvent) {
-    before.current = columns;
     dragged.current = true;
-    setActiveId(Number(active.id));
+    setDrag({ id: Number(active.id), start: columns, columns });
   }
 
   function onDragOver({ active, over }: DragOverEvent) {
     if (!over) return;
     const id = Number(active.id);
-    setColumns((cols) => {
+    setDrag((current) => {
+      if (!current) return current;
+      const cols = current.columns;
       const from = containerOf(active.id, cols);
       const to = containerOf(over.id, cols);
-      if (!from || !to || from === to) return cols;
+      if (!from || !to || from === to) return current;
       const target = cols[to];
       const overIsColumn = typeof over.id === "string";
       let index = target.length;
       if (!overIsColumn) {
         const overIndex = target.indexOf(Number(over.id));
         const translated = active.rect.current.translated;
-        const below = translated ? translated.top + translated.height / 2 > over.rect.top + over.rect.height / 2 : false;
+        const below = translated
+          ? translated.top + translated.height / 2 > over.rect.top + over.rect.height / 2
+          : false;
         index = overIndex + (below ? 1 : 0);
       }
-      return moveInColumns(cols, id, to, index);
+      return { ...current, columns: moveInColumns(cols, id, to, index) };
     });
   }
 
-  function finish(cols: Columns, id: number) {
-    setColumns(cols);
-    setActiveId(null);
+  function endDrag() {
+    setDrag(null);
     window.setTimeout(() => (dragged.current = false), 0);
-    const start = before.current;
-    before.current = null;
-    if (!start) return;
+  }
+
+  function finish(cols: Columns, id: number) {
+    endDrag();
+    if (!drag) return;
     const landed = neighbours(cols, id);
-    const was = neighbours(start, id);
+    const was = neighbours(drag.start, id);
     if (landed.stage === was.stage && landed.after_id === was.after_id && landed.before_id === was.before_id) return;
     move(id, landed);
   }
 
   function onDragEnd({ active, over }: DragEndEvent) {
     const id = Number(active.id);
-    if (!over) return onDragCancel();
+    if (!over) return endDrag();
     let cols = columns;
     const stage = containerOf(active.id);
     if (stage && typeof over.id === "number" && over.id !== id && containerOf(over.id) === stage) {
       cols = moveInColumns(cols, id, stage, cols[stage].indexOf(over.id));
     }
     finish(cols, id);
-  }
-
-  function onDragCancel() {
-    if (before.current) setColumns(before.current);
-    before.current = null;
-    setActiveId(null);
-    window.setTimeout(() => (dragged.current = false), 0);
   }
 
   const open = (deal: Deal) => {
@@ -149,10 +152,11 @@ export function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageKey
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
-      onDragCancel={onDragCancel}
+      onDragCancel={endDrag}
       accessibility={{
         screenReaderInstructions: {
-          draggable: "To move a deal, press space or enter. Use the arrow keys to move it, then press space or enter to drop it, or escape to cancel.",
+          draggable:
+            "To move a deal, press space or enter. Use the arrow keys to move it, then press space or enter to drop it, or escape to cancel.",
         },
         announcements: {
           onDragStart: ({ active }) => `Picked up ${byId.get(Number(active.id))?.name ?? "deal"}.`,
@@ -170,11 +174,30 @@ export function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageKey
     >
       <div className="board">
         {OPEN_STAGES.map((stage) => (
-          <Column key={stage} stage={stage} deals={list(stage)} totals={columnTotals(deals, stage)} onAdd={onAdd} onOpen={open} />
+          <Column
+            key={stage}
+            stage={stage}
+            deals={list(stage)}
+            totals={columnTotals(deals, stage)}
+            onAdd={onAdd}
+            onOpen={open}
+          />
         ))}
         <div className="closed">
-          <ClosedColumn stage="won" deals={list("won")} totals={columnTotals(deals, "won")} activeId={activeId} onOpen={open} />
-          <ClosedColumn stage="lost" deals={list("lost")} totals={columnTotals(deals, "lost")} activeId={activeId} onOpen={open} />
+          <ClosedColumn
+            stage="won"
+            deals={list("won")}
+            totals={columnTotals(deals, "won")}
+            activeId={activeId}
+            onOpen={open}
+          />
+          <ClosedColumn
+            stage="lost"
+            deals={list("lost")}
+            totals={columnTotals(deals, "lost")}
+            activeId={activeId}
+            onOpen={open}
+          />
         </div>
       </div>
       <DragOverlay dropAnimation={null}>

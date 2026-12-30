@@ -11,7 +11,11 @@ import { DealCard, MiniCard } from "./DealCard";
 function Header({ stage, totals, compact }: { stage: StageKey; totals: Totals; compact?: boolean }) {
   const meta = stageMeta(stage);
   return (
-    <div className="head" style={{ background: meta.fill, color: meta.textColor }} data-light={meta.textColor !== "#FFFFFF" || undefined}>
+    <div
+      className="head"
+      style={{ background: meta.fill, color: meta.textColor }}
+      data-light={meta.textColor !== "#FFFFFF" || undefined}
+    >
       <div className="r1">
         <h2>{meta.name}</h2>
         <span className="n" aria-label={`${totals.count} deals`}>
@@ -52,7 +56,12 @@ export function Column({
           {deals.length === 0 && <p className="drop-hint">Drop a deal here</p>}
         </div>
       </SortableContext>
-      <button type="button" className="add" onClick={() => onAdd(stage)} aria-label={`Add deal to ${stageMeta(stage).name}`}>
+      <button
+        type="button"
+        className="add"
+        onClick={() => onAdd(stage)}
+        aria-label={`Add deal to ${stageMeta(stage).name}`}
+      >
         <Plus size={15} aria-hidden />
         Add deal
       </button>

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Field } from "../../components/Field";
 import { SidePanel } from "../../components/SidePanel";
@@ -10,6 +10,17 @@ import { useContacts } from "../contacts/api";
 import { useOrganizations } from "../organizations/api";
 import { useSaveDeal, type Deal } from "./api";
 import { DEAL_FIELDS, dealSchema, dealValues, toDealInput, type DealValues } from "./schema";
+
+/** Says why the main contact was cleared. It goes when the form opens, closes or changes deal. */
+function useClearedContactNote(open: boolean, deal: Deal | null | undefined) {
+  const [note, setNote] = useState<string | null>(null);
+  const [shownFor, setShownFor] = useState({ open, deal });
+  if (shownFor.open !== open || shownFor.deal !== deal) {
+    setShownFor({ open, deal });
+    setNote(null);
+  }
+  return [note, setNote] as const;
+}
 
 export function DealForm({
   open,
@@ -28,24 +39,29 @@ export function DealForm({
   const contacts = useContacts();
   const toast = useToast();
   const schema = useMemo(() => dealSchema(mode), [mode]);
-  const [note, setNote] = useState<string | null>(null);
-  const form = useForm<DealValues>({ resolver: zodResolver(schema), mode: "onTouched", defaultValues: dealValues(deal, defaults) });
+  const [note, setNote] = useClearedContactNote(open, deal);
+  const form = useForm<DealValues>({
+    resolver: zodResolver(schema),
+    mode: "onTouched",
+    defaultValues: dealValues(deal, defaults),
+  });
   const { register, formState, reset, setError, setValue, getValues, control } = form;
   const errors = formState.errors;
   const organizationId = useWatch({ control, name: "organization_id" });
   useReapplyWhenLoaded(form, ["organization_id"], organizations.data);
   useReapplyWhenLoaded(form, ["main_contact_id"], contacts.data);
 
+  // An effect event, because callers pass a new `defaults` object on every render.
+  const resetValues = useEffectEvent(() => {
+    const initial = dealValues(deal, defaults);
+    if (!deal && defaults?.stage && !defaults.probability) initial.probability = String(probabilityFor(defaults.stage));
+    reset(initial);
+  });
   useEffect(() => {
-    if (open) {
-      const initial = dealValues(deal, defaults);
-      if (!deal && defaults?.stage && !defaults.probability) initial.probability = String(probabilityFor(defaults.stage));
-      reset(initial);
-      setNote(null);
-    }
-  }, [open, deal, reset]);
+    if (open) resetValues();
+  }, [open, deal]);
 
-  const allContacts = contacts.data ?? [];
+  const allContacts = useMemo(() => contacts.data ?? [], [contacts.data]);
   // The main contact must be someone at the deal's organization; with no organization, anyone (concern 6).
   // A main contact who has since left the organization stays linked (concern 6), so keep them
   // listed while the organization is unchanged, saying where they are now.
@@ -53,10 +69,14 @@ export function DealForm({
     const atOrg = (c: (typeof allContacts)[number]) => String(c.organization?.id ?? "") === organizationId;
     const list = organizationId ? allContacts.filter(atOrg) : allContacts;
     const sameOrg = organizationId === String(deal?.organization?.id ?? "");
-    const stale = sameOrg && deal?.main_contact ? allContacts.find((c) => c.id === deal.main_contact!.id && !atOrg(c)) : undefined;
+    const stale =
+      sameOrg && deal?.main_contact ? allContacts.find((c) => c.id === deal.main_contact!.id && !atOrg(c)) : undefined;
     const options = [...list, ...(organizationId && stale ? [stale] : [])].map((c) => ({
       id: c.id,
-      label: c === stale ? `${c.name} (now ${c.organization ? `at ${c.organization.name}` : "with no organization"})` : c.name,
+      label:
+        c === stale
+          ? `${c.name} (now ${c.organization ? `at ${c.organization.name}` : "with no organization"})`
+          : c.name,
     }));
     return options.sort((a, b) => a.label.localeCompare(b.label));
   }, [allContacts, organizationId, deal]);
@@ -98,7 +118,9 @@ export function DealForm({
       open={open}
       onOpenChange={onOpenChange}
       title={deal ? "Edit deal" : "Add deal"}
-      description={deal ? `Change the details of ${deal.name}.` : "A potential sale, with its stage, value and close date."}
+      description={
+        deal ? `Change the details of ${deal.name}.` : "A potential sale, with its stage, value and close date."
+      }
       onSubmit={onSubmit}
       saving={formState.isSubmitting}
     >
@@ -141,7 +163,13 @@ export function DealForm({
       </div>
       <div className="field-row">
         <Field label="Value (USD)" error={errors.value?.message}>
-          <input className="input mono" inputMode="numeric" placeholder="48500" autoComplete="off" {...register("value")} />
+          <input
+            className="input mono"
+            inputMode="numeric"
+            placeholder="48500"
+            autoComplete="off"
+            {...register("value")}
+          />
         </Field>
         <Field label="Close date" error={errors.close_date?.message}>
           <input className="input mono" type="date" {...register("close_date")} />

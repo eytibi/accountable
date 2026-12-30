@@ -4,10 +4,11 @@ from datetime import date
 
 from sqlalchemy import Connection, delete, select
 
+from app.activities.schemas import USER_TYPES, ActivityCreate, ActivityUpdate
 from app.core import clock
+from app.core.db import insert_row
 from app.core.errors import Conflict, FieldErrors, NotFound
 from app.core.tables import activities, contacts, deals
-from app.activities.schemas import USER_TYPES, ActivityCreate, ActivityUpdate
 
 
 def _query():
@@ -48,9 +49,7 @@ def serialize(row, today: date | None = None) -> dict:
         "from_stage": row.from_stage,
         "to_stage": row.to_stage,
         "contact": (
-            {"id": row.contact_id, "name": f"{row.first_name} {row.last_name}"}
-            if row.contact_id is not None
-            else None
+            {"id": row.contact_id, "name": f"{row.first_name} {row.last_name}"} if row.contact_id is not None else None
         ),
         "deal": {"id": row.deal_id, "name": row.deal_name} if row.deal_id is not None else None,
         "created_at": row.created_at,
@@ -82,7 +81,10 @@ def _check_links(conn: Connection, contact_id: int | None, deal_id: int | None) 
     if contact_id is None and deal_id is None:
         raise FieldErrors({"contact_id": "Link it to a contact or a deal"})
     errors = {}
-    if contact_id is not None and conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None:
+    if (
+        contact_id is not None
+        and conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is None
+    ):
         errors["contact_id"] = "That contact doesn't exist"
     if deal_id is not None and conn.execute(select(deals.c.id).where(deals.c.id == deal_id)).first() is None:
         errors["deal_id"] = "That deal doesn't exist"
@@ -95,20 +97,20 @@ def create_activity(conn: Connection, data: ActivityCreate) -> dict:
         raise Conflict("Stage and status changes are added by the app and can't be created by hand")
     _check_links(conn, data.contact_id, data.deal_id)
     now = clock.now()
-    result = conn.execute(
-        activities.insert().values(
-            type=data.type,
-            contact_id=data.contact_id,
-            deal_id=data.deal_id,
-            description=data.description,
-            occurred_at=data.occurred_at or now,
-            follow_up_date=data.follow_up_date,
-            done=data.done,
-            created_at=now,
-            updated_at=now,
-        )
+    new_id = insert_row(
+        conn,
+        activities,
+        type=data.type,
+        contact_id=data.contact_id,
+        deal_id=data.deal_id,
+        description=data.description,
+        occurred_at=data.occurred_at or now,
+        follow_up_date=data.follow_up_date,
+        done=data.done,
+        created_at=now,
+        updated_at=now,
     )
-    return get_activity(conn, result.inserted_primary_key[0])
+    return get_activity(conn, new_id)
 
 
 def update_activity(conn: Connection, activity_id: int, data: ActivityUpdate) -> dict:

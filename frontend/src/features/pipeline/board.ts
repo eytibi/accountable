@@ -32,7 +32,10 @@ export function moveInColumns(columns: Columns, id: number, stage: StageKey, ind
 }
 
 /** The card just above (after_id) and just below (before_id) where `id` sits. */
-export function neighbours(columns: Columns, id: number): { stage: StageKey; after_id: number | null; before_id: number | null } {
+export function neighbours(
+  columns: Columns,
+  id: number,
+): { stage: StageKey; after_id: number | null; before_id: number | null } {
   const stage = findStage(columns, id);
   if (!stage) throw new Error(`card ${id} isn't on the board`);
   const col = columns[stage];

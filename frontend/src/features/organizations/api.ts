@@ -43,7 +43,10 @@ export function useOrganizations() {
 }
 
 export function useOrganization(id: number) {
-  return useQuery({ queryKey: organizationKeys.detail(id), queryFn: () => get<OrganizationDetail>(`/organizations/${id}`) });
+  return useQuery({
+    queryKey: organizationKeys.detail(id),
+    queryFn: () => get<OrganizationDetail>(`/organizations/${id}`),
+  });
 }
 
 export function useOrganizationDeleteImpact(id: number | null, enabled = true) {
@@ -66,5 +69,8 @@ export function useSaveOrganization() {
 
 export function useDeleteOrganization() {
   const refresh = useRefreshAfterDelete();
-  return useMutation({ mutationFn: (id: number) => del(`/organizations/${id}`), onSuccess: (_data, id) => refresh(organizationKeys.detail(id)) });
+  return useMutation({
+    mutationFn: (id: number) => del(`/organizations/${id}`),
+    onSuccess: (_data, id) => refresh(organizationKeys.detail(id)),
+  });
 }

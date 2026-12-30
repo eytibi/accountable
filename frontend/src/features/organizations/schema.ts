@@ -11,7 +11,9 @@ export const organizationSchema = z.object({
     .string()
     .trim()
     .refine((v) => v === "" || WEBSITE.test(v), "Enter a website such as example.com"),
-  industry: z.string().refine((v) => v === "" || (INDUSTRIES as readonly string[]).includes(v), "Choose an industry from the list"),
+  industry: z
+    .string()
+    .refine((v) => v === "" || (INDUSTRIES as readonly string[]).includes(v), "Choose an industry from the list"),
   notes: z.string(),
 });
 
@@ -23,5 +25,10 @@ export function organizationValues(org?: Organization | null): OrganizationValue
 }
 
 export function toOrganizationInput(values: OrganizationValues): OrganizationInput {
-  return { name: values.name.trim(), website: orNull(values.website), industry: orNull(values.industry), notes: orNull(values.notes) };
+  return {
+    name: values.name.trim(),
+    website: orNull(values.website),
+    industry: orNull(values.industry),
+    notes: orNull(values.notes),
+  };
 }
