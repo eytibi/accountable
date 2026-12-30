@@ -292,14 +292,18 @@ A PATCH changes only the fields it is sent. Validation errors return a 422 with 
 | `--coral` | `#F78C6B` | same | Negotiation |
 | `--coral-ink` | `#A8432A` | `#FAAE95` | Coral text |
 | `--cerulean` | `#118AB2` | same | focus rings, call icons |
-| `--cerulean-ink` | `#0E7A9E` | `#5BC0E0` | links |
+| `--cerulean-ink` | `#0D7698` | `#5BC0E0` | links |
 | `--cerulean-fill` | `#0E7A9E` | same | Qualified, behind white text |
-| `--raspberry` | `#EF476F` | same | lost bars, late card outlines |
+| `--raspberry` | `#EF476F` | same | lost bars |
 | `--raspberry-fill` | `#D13259` | same | Lost and Delete, behind white text |
 | `--raspberry-fill-hover` | `#C42651` | same | Delete on hover |
 | `--raspberry-ink` | `#C42651` | `#FF8FA8` | late and overdue text |
 | `--raspberry-tint` | `#FDECF0` | `#3A0F1C` | behind late and overdue text |
 | `--sea-mist` | `#CDD8DB` | same | New, neutral tags, labels on the band |
+| `--count-on-light` | white at 45% | same | the count pill on a column header with Midnight text |
+| `--count-on-dark` | black at 15% | same | the count pill on a column header with white text |
+| `--late-outline` | Raspberry `#EF476F` at 70% | same | the outline of a late card |
+| `--chart-hover` | Sea Mist at 25% | Sea Mist at 10% | the month under the pointer in the won and lost chart |
 | `--band` | `#073B4C` | `#0F5D75` | the Pipeline summary band, the current section, confirmation toasts and selected filter chips, with white and Sea Mist text |
 | `--band-late` | `#FF8FA8` | `#FFC7D3` | the late count on the band |
 | `--scrim` | `rgb(7 59 76 / 28%)` | `rgb(7 59 76 / 70%)` | over the page, behind side panels and dialogs |

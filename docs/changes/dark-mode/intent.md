@@ -11,7 +11,7 @@ A dark mode with a toggle on every page, across every section.
 ## Constraints
 
 - Light mode stays the default, and the app remembers the choice.
-- Light mode looks exactly as it does today, apart from the toggle.
+- Light mode looks exactly as it does today, apart from the toggle and two contrast fixes: the count pills on Qualified and Lost, and the link color.
 - Colors stay in one place, as tokens, with no scattered overrides.
 - Text in dark mode meets the same contrast rules as spec.md.
 - Charts, dialogs and messages follow the mode too.
