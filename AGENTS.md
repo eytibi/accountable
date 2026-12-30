@@ -11,6 +11,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today, an
 - `docs/STANDARDS.md`: the coding standards; follow them whenever you write or change code
 - `docs/STATUS.md`: how to run the app, and what's done so far
 - `docs/REVIEW.md`: how changes are reviewed
+- `docs/IMPROVE.md`: how to improve this harness; follow it at Deploy, after the review fixes and before the merge
 - `docs/changes/<branch name>/`: one folder per change, with its `intent.md` (why) and `plan.md` (how)
 
 Only read the current change's folder, the one named after the current git branch. The other folders are history: don't read them.
