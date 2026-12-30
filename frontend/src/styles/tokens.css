@@ -1,12 +1,24 @@
-/* Design tokens (spec 2.4). Text pairs are checked for WCAG AA by contrast.test.ts. */
+/* Design tokens (spec 2.4), and the only colors in the frontend. Text pairs are checked for WCAG AA by contrast.test.ts. */
 :root {
+  /* The browser's own controls, such as date pickers and scrollbars. */
+  color-scheme: light;
+
   --bg: #f0f4f5;
   --panel: #ffffff;
+  /* What lifts off a panel: a dragged card, chart tooltips. */
+  --raised: #ffffff;
+  --hover: #f6f9fa;
+  --button-hover: #e6edef;
+  --control-hover: #e1e9eb;
+
   --ink: #073b4c;
   /* Midnight at about 70% on white: 65% falls just short of 4.5:1. */
   --ink-muted: #4d737f;
+  /* Text on Sea Green, Marigold, Coral and Sea Mist. */
+  --on-fill: #073b4c;
+  --white: #ffffff;
   --line: rgb(205 216 219 / 60%);
-  --line-solid: #cdd8db;
+  --control-line: #cdd8db;
 
   --sea-green: #06d6a0;
   --sea-green-hover: #05c392;
@@ -18,16 +30,24 @@
   --cerulean: #118ab2;
   /* Cerulean and Raspberry are too light for small white text and for text
      on white, so fills behind white text and links use these darker shades. */
-  --cerulean-ink: #0e7a9e;
+  --cerulean-ink: #0d7698;
   --cerulean-fill: #0e7a9e;
   --raspberry: #ef476f;
   --raspberry-fill: #d13259;
+  --raspberry-fill-hover: #c42651;
   --raspberry-ink: #c42651;
   --raspberry-tint: #fdecf0;
   --sea-mist: #cdd8db;
   --band: #073b4c;
   --band-late: #ff8fa8;
-  --white: #ffffff;
+
+  /* The count pill on a column header, over Midnight text and over white text. */
+  --count-on-light: rgb(255 255 255 / 45%);
+  --count-on-dark: rgb(0 0 0 / 15%);
+  --late-outline: rgb(239 71 111 / 70%);
+  --chart-hover: rgb(205 216 219 / 25%);
+  --chart-hover-line: #cccccc;
+  --scrim: rgb(7 59 76 / 28%);
 
   --radius-panel: 14px;
   --radius-card: 10px;
@@ -38,4 +58,37 @@
   --sans: "Instrument Sans", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Dark mode: only what differs. The brand's fills stay the same. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #04232e;
+  --panel: #000000;
+  --raised: #0b3a4a;
+  --hover: #0a1c23;
+  --button-hover: #12303b;
+  --control-hover: #0f3c4b;
+
+  --ink: #cdd8db;
+  --ink-muted: #9db2b9;
+  --line: rgb(205 216 219 / 18%);
+  --control-line: #3f5f6a;
+
+  --sea-green-ink: #4de3bc;
+  --marigold-ink: #ffd27a;
+  --coral-ink: #faae95;
+  --cerulean-ink: #5bc0e0;
+  --raspberry-ink: #ff8fa8;
+  --raspberry-tint: #3a0f1c;
+  --band: #0f5d75;
+  --band-late: #ffc7d3;
+
+  --chart-hover: rgb(205 216 219 / 10%);
+  --chart-hover-line: #3f5f6a;
+  --scrim: rgb(7 59 76 / 70%);
+
+  --shadow: none;
+  --shadow-lift: 0 12px 32px rgb(0 0 0 / 60%);
 }

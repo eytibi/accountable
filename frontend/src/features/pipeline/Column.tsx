@@ -14,7 +14,7 @@ function Header({ stage, totals, compact }: { stage: StageKey; totals: Totals; c
     <div
       className="head"
       style={{ background: meta.fill, color: meta.textColor }}
-      data-light={meta.textColor !== "#FFFFFF" || undefined}
+      data-light={meta.textColor === "var(--on-fill)" || undefined}
     >
       <div className="r1">
         <h2>{meta.name}</h2>

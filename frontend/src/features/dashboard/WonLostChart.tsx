@@ -2,7 +2,7 @@ import { Bar, BarChart, LabelList, ReferenceLine, Tooltip, XAxis, YAxis, type To
 import { formatMonth, formatMonthLong } from "../../lib/dates";
 import type { Dashboard } from "./api";
 
-const axis = { fontFamily: "JetBrains Mono, monospace", fontSize: 13, fill: "#4D737F" };
+const axis = { fontFamily: "JetBrains Mono, monospace", fontSize: 13, fill: "var(--ink-muted)" };
 
 function TooltipBox({ active, payload }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
@@ -32,17 +32,38 @@ export function WonLostChart({ monthly }: { monthly: Dashboard["monthly"] }) {
     >
       <XAxis dataKey="month" tickFormatter={formatMonth} tick={axis} axisLine={false} tickLine={false} />
       <YAxis hide domain={[-top - 0.5, top + 0.5]} />
-      <ReferenceLine y={0} stroke="#CDD8DB" />
-      <Tooltip content={TooltipBox} cursor={{ fill: "rgb(205 216 219 / 25%)" }} />
-      <Bar dataKey="won" name="Won" stackId="a" fill="#06D6A0" radius={4} maxBarSize={34} isAnimationActive={false}>
+      <ReferenceLine y={0} stroke="var(--control-line)" />
+      <Tooltip content={TooltipBox} cursor={{ fill: "var(--chart-hover)", stroke: "var(--chart-hover-line)" }} />
+      <Bar
+        dataKey="won"
+        name="Won"
+        stackId="a"
+        fill="var(--sea-green)"
+        radius={4}
+        maxBarSize={34}
+        isAnimationActive={false}
+      >
         <LabelList
           dataKey="won"
           position="top"
           formatter={(v: unknown) => (Number(v) > 0 ? String(v) : "")}
-          style={{ fill: "#047A5C", fontSize: 13, fontWeight: 600, fontFamily: "JetBrains Mono, monospace" }}
+          style={{
+            fill: "var(--sea-green-ink)",
+            fontSize: 13,
+            fontWeight: 600,
+            fontFamily: "JetBrains Mono, monospace",
+          }}
         />
       </Bar>
-      <Bar dataKey="lost" name="Lost" stackId="a" fill="#EF476F" radius={4} maxBarSize={34} isAnimationActive={false} />
+      <Bar
+        dataKey="lost"
+        name="Lost"
+        stackId="a"
+        fill="var(--raspberry)"
+        radius={4}
+        maxBarSize={34}
+        isAnimationActive={false}
+      />
     </BarChart>
   );
 }

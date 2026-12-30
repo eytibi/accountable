@@ -87,7 +87,7 @@
   display: inline-block;
 }
 .chart-tip {
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-lift);
   padding: 8px 12px;

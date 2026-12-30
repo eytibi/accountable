@@ -74,8 +74,8 @@ const TODAY_OFFSET = 6;
 /** The lowest a label's baseline may be pushed to stay clear of "Today": below its text, plus a line. */
 export const BELOW_TODAY = TOP_MARGIN + TODAY_OFFSET + 14 + 14;
 
-const INK = "#073B4C";
-const MUTED = "#4D737F";
+const INK = "var(--ink)";
+const MUTED = "var(--ink-muted)";
 const axis = { fontFamily: "JetBrains Mono, monospace", fontSize: 12, fill: MUTED };
 
 function TooltipBox({ active, payload }: TooltipContentProps) {
@@ -135,8 +135,10 @@ export function RevenueChart({ dashboard }: { dashboard: Dashboard }) {
       margin={{ top: TOP_MARGIN, right: 16, bottom: 0, left: 4 }}
       accessibilityLayer
     >
-      <CartesianGrid vertical={false} stroke="rgb(205 216 219 / 60%)" />
-      {next && last && <ReferenceArea x1={next} x2={last} fill="#FFC145" fillOpacity={0.1} ifOverflow="extendDomain" />}
+      <CartesianGrid vertical={false} stroke="var(--line)" />
+      {next && last && (
+        <ReferenceArea x1={next} x2={last} fill="var(--marigold)" fillOpacity={0.1} ifOverflow="extendDomain" />
+      )}
       <XAxis
         dataKey="month"
         tickFormatter={formatMonth}
@@ -155,7 +157,7 @@ export function RevenueChart({ dashboard }: { dashboard: Dashboard }) {
             </text>
           );
         }}
-        axisLine={{ stroke: "#CDD8DB" }}
+        axisLine={{ stroke: "var(--control-line)" }}
         tickLine={false}
         padding={{ left: 20, right: 20 }}
       />
@@ -181,31 +183,31 @@ export function RevenueChart({ dashboard }: { dashboard: Dashboard }) {
           fontFamily: "JetBrains Mono, monospace",
         }}
       />
-      <Tooltip content={TooltipBox} cursor={{ stroke: "#CDD8DB" }} />
+      <Tooltip content={TooltipBox} cursor={{ stroke: "var(--control-line)" }} />
       <Line
         type="linear"
         dataKey="expected"
         name="Expected"
-        stroke="#FFC145"
+        stroke="var(--marigold)"
         strokeWidth={3}
         strokeDasharray="7 6"
-        dot={{ r: 4, fill: "#fff", stroke: "#FFC145", strokeWidth: 2.5 }}
-        activeDot={{ r: 5 }}
+        dot={{ r: 4, fill: "var(--panel)", stroke: "var(--marigold)", strokeWidth: 2.5 }}
+        activeDot={{ r: 5, stroke: "var(--panel)" }}
         connectNulls={false}
         isAnimationActive={false}
-        label={label("expected", "#8A5D00")}
+        label={label("expected", "var(--marigold-ink)")}
       />
       <Line
         type="linear"
         dataKey="won"
         name="Won"
-        stroke="#06D6A0"
+        stroke="var(--sea-green)"
         strokeWidth={3}
-        dot={{ r: 4, fill: "#fff", stroke: "#06D6A0", strokeWidth: 2.5 }}
-        activeDot={{ r: 5 }}
+        dot={{ r: 4, fill: "var(--panel)", stroke: "var(--sea-green)", strokeWidth: 2.5 }}
+        activeDot={{ r: 5, stroke: "var(--panel)" }}
         connectNulls={false}
         isAnimationActive={false}
-        label={label("won", "#047A5C")}
+        label={label("won", "var(--sea-green-ink)")}
       />
     </LineChart>
   );

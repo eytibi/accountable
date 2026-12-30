@@ -10,4 +10,8 @@ globalThis.ResizeObserver = class {
 };
 window.scrollTo = () => {};
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
+});

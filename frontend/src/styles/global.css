@@ -106,9 +106,15 @@ svg.lucide {
   display: grid;
   place-items: center;
   margin-bottom: 18px;
-  color: var(--ink);
+  color: var(--on-fill);
 }
-.rail a {
+.rail nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rail a,
+.rail button {
   width: 60px;
   padding: 8px 0;
   border-radius: 12px;
@@ -121,12 +127,19 @@ svg.lucide {
   font-weight: 500;
   text-decoration: none;
 }
-.rail a:hover {
+.rail button {
+  margin-top: auto;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.rail a:hover,
+.rail button:hover {
   background: var(--bg);
   text-decoration: none;
 }
 .rail a.active {
-  background: var(--ink);
+  background: var(--band);
   color: var(--white);
 }
 .content {
@@ -192,13 +205,13 @@ svg.lucide {
   font-size: 14px;
   color: var(--ink);
   background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--sea-mist);
+  box-shadow: inset 0 0 0 1px var(--control-line);
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
 }
 .btn:hover {
-  background: #e6edef;
+  background: var(--button-hover);
   text-decoration: none;
 }
 .btn:disabled {
@@ -207,6 +220,7 @@ svg.lucide {
 }
 .btn-primary {
   background: var(--sea-green);
+  color: var(--on-fill);
   box-shadow: none;
 }
 .btn-primary:hover {
@@ -218,7 +232,7 @@ svg.lucide {
   box-shadow: none;
 }
 .btn-danger:hover {
-  background: var(--raspberry-ink);
+  background: var(--raspberry-fill-hover);
 }
 .btn-ghost {
   background: transparent;
@@ -265,7 +279,7 @@ svg.lucide {
 .tag-new,
 .tag-lead {
   background: var(--sea-mist);
-  color: var(--ink);
+  color: var(--on-fill);
 }
 .tag-qualified {
   background: var(--cerulean-fill);
@@ -273,16 +287,16 @@ svg.lucide {
 }
 .tag-proposal {
   background: var(--marigold);
-  color: var(--ink);
+  color: var(--on-fill);
 }
 .tag-negotiation {
   background: var(--coral);
-  color: var(--ink);
+  color: var(--on-fill);
 }
 .tag-won,
 .tag-customer {
   background: var(--sea-green);
-  color: var(--ink);
+  color: var(--on-fill);
 }
 .tag-lost {
   background: var(--raspberry-fill);
@@ -322,7 +336,7 @@ svg.lucide {
   border-radius: var(--radius-control);
   border: 0;
   background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--sea-mist);
+  box-shadow: inset 0 0 0 1px var(--control-line);
   width: 100%;
 }
 .textarea {
@@ -377,7 +391,7 @@ svg.lucide {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgb(7 59 76 / 28%);
+  background: var(--scrim);
   z-index: 40;
   animation: fade 0.15s ease-out;
 }
@@ -498,7 +512,7 @@ svg.lucide {
   gap: 10px;
   padding: 10px 16px;
   border-radius: 10px;
-  background: var(--ink);
+  background: var(--band);
   color: var(--white);
   box-shadow: var(--shadow-lift);
   font-weight: 500;
@@ -580,7 +594,7 @@ svg.lucide {
   color: var(--ink-muted);
 }
 .chip[aria-pressed="true"] {
-  background: var(--ink);
+  background: var(--band);
   color: var(--white);
 }
 .chip[aria-pressed="true"] .count {
@@ -649,7 +663,7 @@ table.data tbody tr {
 }
 table.data tbody tr:hover,
 table.data tbody tr:focus-within {
-  background: #f6f9fa;
+  background: var(--hover);
 }
 table.data tbody tr:last-child td {
   border-bottom: 0;
@@ -769,7 +783,7 @@ dl.details dd {
   color: var(--ink);
 }
 .stage-control button:hover {
-  background: #e1e9eb;
+  background: var(--control-hover);
 }
 .stage-control button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 2px var(--ink);
@@ -838,7 +852,7 @@ dl.details dd {
   gap: 2px;
 }
 .chip:has(input:checked) {
-  background: var(--ink);
+  background: var(--band);
   color: var(--white);
 }
 .chip:has(input:focus-visible) {

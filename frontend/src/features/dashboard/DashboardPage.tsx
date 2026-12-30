@@ -54,8 +54,8 @@ export function DashboardPage() {
                   actions={
                     <Legend
                       items={[
-                        ["Won", "#06D6A0"],
-                        ["Expected, by close month", "#FFC145"],
+                        ["Won", "var(--sea-green)"],
+                        ["Expected, by close month", "var(--marigold)"],
                       ]}
                     />
                   }
@@ -75,8 +75,8 @@ export function DashboardPage() {
                     actions={
                       <Legend
                         items={[
-                          ["Won", "#06D6A0"],
-                          ["Lost", "#EF476F"],
+                          ["Won", "var(--sea-green)"],
+                          ["Lost", "var(--raspberry)"],
                         ]}
                       />
                     }

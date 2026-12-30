@@ -1,14 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { test, expect, make, uniqueName } from "./fixtures";
-
-/** Presses Tab until `target` has focus, as a keyboard user would. */
-async function tabTo(page: Page, target: Locator, max = 150) {
-  for (let i = 0; i < max; i++) {
-    if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) return;
-    await page.keyboard.press("Tab");
-  }
-  throw new Error(`Tab never reached ${target}`);
-}
+import { test, expect, make, tabTo, uniqueName } from "./fixtures";
 
 /** Tabs `times` times and checks focus never leaves `container`. */
 async function focusStaysIn(page: Page, container: Locator, times = 25) {

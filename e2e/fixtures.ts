@@ -71,6 +71,15 @@ export async function pointerDrag(
   await page.mouse.up();
 }
 
+/** Presses Tab until `target` has focus, as a keyboard user would. */
+export async function tabTo(page: Page, target: Locator, max = 150) {
+  for (let i = 0; i < max; i++) {
+    if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`Tab never reached ${target}`);
+}
+
 // ---------- Records made through the API, so each spec checks only its own ----------
 
 

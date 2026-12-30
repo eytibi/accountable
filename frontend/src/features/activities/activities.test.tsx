@@ -91,10 +91,10 @@ test("a deal's timeline links each activity to its contact", async () => {
 
 test("stage changes take the color of their new stage and can't be edited or deleted", async () => {
   const moves = [
-    { to_stage: "won", color: "#06D6A0" },
-    { to_stage: "lost", color: "#EF476F" },
-    { to_stage: "qualified", color: "#118AB2" },
-    { to_stage: "proposal", color: "#FFC145" },
+    { to_stage: "won", color: "var(--sea-green)" },
+    { to_stage: "lost", color: "var(--raspberry)" },
+    { to_stage: "qualified", color: "var(--cerulean)" },
+    { to_stage: "proposal", color: "var(--marigold)" },
   ] as const;
   openDeal(
     moves.map(({ to_stage }, i) =>
@@ -105,7 +105,7 @@ test("stage changes take the color of their new stage and can't be edited or del
   expect(items).toHaveLength(moves.length);
   moves.forEach(({ to_stage, color }, i) => {
     expect(items[i]).toHaveTextContent(`Moved to ${to_stage}`);
-    expect(within(items[i]).getByRole("img", { name: "Stage change" })).toHaveStyle({ backgroundColor: color });
+    expect(within(items[i]).getByRole("img", { name: "Stage change" }).style.background).toBe(color);
     expect(within(items[i]).queryByRole("button")).not.toBeInTheDocument();
   });
 });

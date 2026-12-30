@@ -153,7 +153,7 @@ export function DealPage() {
                         aria-pressed={deal.stage === "won"}
                         disabled={save.isPending}
                         onClick={() => changeStage("won")}
-                        style={{ background: "var(--sea-green)" }}
+                        style={{ background: "var(--sea-green)", color: "var(--on-fill)" }}
                       >
                         <Trophy size={13} aria-hidden style={{ verticalAlign: -2, marginRight: 5 }} />
                         Mark won

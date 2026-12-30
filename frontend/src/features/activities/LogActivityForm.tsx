@@ -154,7 +154,12 @@ export function LogActivityForm({
         <div className="chips">
           {TYPES.map((t) => (
             <label key={t.key} className="chip" style={{ cursor: "pointer" }}>
-              <input type="radio" value={t.key} {...register("type")} style={{ accentColor: "#047A5C", margin: 0 }} />
+              <input
+                type="radio"
+                value={t.key}
+                {...register("type")}
+                style={{ accentColor: "var(--sea-green-ink)", margin: 0 }}
+              />
               {t.name}
             </label>
           ))}

@@ -20,23 +20,23 @@ interface Badge {
   Icon: LucideIcon;
 }
 
-const MIDNIGHT = "#073B4C";
-const WHITE = "#FFFFFF";
-const SEA_MIST = "#CDD8DB";
+const ON_FILL = "var(--on-fill)";
+const WHITE = "var(--white)";
+const SEA_MIST = "var(--sea-mist)";
 
 const BADGES: Record<Exclude<Activity["type"], "stage_change">, Badge> = {
-  note: { background: SEA_MIST, color: MIDNIGHT, Icon: StickyNote },
-  call: { background: "#118AB2", color: WHITE, Icon: Phone },
-  email: { background: "#FFC145", color: MIDNIGHT, Icon: Mail },
-  status_change: { background: "#06D6A0", color: MIDNIGHT, Icon: UserCheck },
+  note: { background: SEA_MIST, color: ON_FILL, Icon: StickyNote },
+  call: { background: "var(--cerulean)", color: WHITE, Icon: Phone },
+  email: { background: "var(--marigold)", color: ON_FILL, Icon: Mail },
+  status_change: { background: "var(--sea-green)", color: ON_FILL, Icon: UserCheck },
 };
 
 /** A stage change takes the color of the stage it moved to. */
 function stageBadge(to: Activity["to_stage"]): Badge {
   const background = to ? stage(to).color : SEA_MIST;
-  if (to === "won") return { background, color: MIDNIGHT, Icon: Trophy };
+  if (to === "won") return { background, color: ON_FILL, Icon: Trophy };
   if (to === "lost") return { background, color: WHITE, Icon: XCircle };
-  return { background, color: to === "qualified" ? WHITE : MIDNIGHT, Icon: MoveRight };
+  return { background, color: to === "qualified" ? WHITE : ON_FILL, Icon: MoveRight };
 }
 
 /** A type icon in a soft round badge (spec 2.4, Timeline). */

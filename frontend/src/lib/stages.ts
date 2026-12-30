@@ -15,12 +15,54 @@ export interface StageMeta {
 }
 
 export const STAGES: readonly StageMeta[] = [
-  { key: "new", name: "New", probability: 5, color: "#CDD8DB", fill: "#CDD8DB", textColor: "#073B4C" },
-  { key: "qualified", name: "Qualified", probability: 20, color: "#118AB2", fill: "#0E7A9E", textColor: "#FFFFFF" },
-  { key: "proposal", name: "Proposal", probability: 45, color: "#FFC145", fill: "#FFC145", textColor: "#073B4C" },
-  { key: "negotiation", name: "Negotiation", probability: 70, color: "#F78C6B", fill: "#F78C6B", textColor: "#073B4C" },
-  { key: "won", name: "Won", probability: 100, color: "#06D6A0", fill: "#06D6A0", textColor: "#073B4C" },
-  { key: "lost", name: "Lost", probability: 0, color: "#EF476F", fill: "#D13259", textColor: "#FFFFFF" },
+  {
+    key: "new",
+    name: "New",
+    probability: 5,
+    color: "var(--sea-mist)",
+    fill: "var(--sea-mist)",
+    textColor: "var(--on-fill)",
+  },
+  {
+    key: "qualified",
+    name: "Qualified",
+    probability: 20,
+    color: "var(--cerulean)",
+    fill: "var(--cerulean-fill)",
+    textColor: "var(--white)",
+  },
+  {
+    key: "proposal",
+    name: "Proposal",
+    probability: 45,
+    color: "var(--marigold)",
+    fill: "var(--marigold)",
+    textColor: "var(--on-fill)",
+  },
+  {
+    key: "negotiation",
+    name: "Negotiation",
+    probability: 70,
+    color: "var(--coral)",
+    fill: "var(--coral)",
+    textColor: "var(--on-fill)",
+  },
+  {
+    key: "won",
+    name: "Won",
+    probability: 100,
+    color: "var(--sea-green)",
+    fill: "var(--sea-green)",
+    textColor: "var(--on-fill)",
+  },
+  {
+    key: "lost",
+    name: "Lost",
+    probability: 0,
+    color: "var(--raspberry)",
+    fill: "var(--raspberry-fill)",
+    textColor: "var(--white)",
+  },
 ];
 
 export const STAGE_KEYS = STAGES.map((s) => s.key);

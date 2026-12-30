@@ -304,6 +304,7 @@ A PATCH changes only the fields it is sent. Validation errors return a 422 with 
 | `--count-on-dark` | black at 15% | same | the count pill on a column header with white text |
 | `--late-outline` | Raspberry `#EF476F` at 70% | same | the outline of a late card |
 | `--chart-hover` | Sea Mist at 25% | Sea Mist at 10% | the month under the pointer in the won and lost chart |
+| `--chart-hover-line` | `#CCCCCC` | `#3F5F6A` | the outline of that month |
 | `--band` | `#073B4C` | `#0F5D75` | the Pipeline summary band, the current section, confirmation toasts and selected filter chips, with white and Sea Mist text |
 | `--band-late` | `#FF8FA8` | `#FFC7D3` | the late count on the band |
 | `--scrim` | `rgb(7 59 76 / 28%)` | `rgb(7 59 76 / 70%)` | over the page, behind side panels and dialogs |
